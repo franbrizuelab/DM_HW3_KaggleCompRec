@@ -26,3 +26,6 @@ kaggle.json
 .vast_api_key
 *.pem
 id_*
+data/llm/
+results/llm/*.log
+results/backtest/scores_*.parquet

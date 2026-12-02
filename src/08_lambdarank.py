@@ -47,8 +47,17 @@ if __name__ == "__main__":
     ap.add_argument("--min-leaf", type=int, default=50); ap.add_argument("--leaves", type=int, default=31)
     ap.add_argument("--lr", type=float, default=0.05); ap.add_argument("--tag", default="", help="suffix for output names")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--purge-before", default=None, help="YYYY-MM-DD: drop TRAIN questions whose positives' competitions end on/after this date (their grade uses a final rank not known then)")
     a = ap.parse_args()
     tr, feats, gtr, codes = load(a.name, "train")
+    if a.purge_before:
+        from datetime import datetime
+        cut = datetime.fromisoformat(a.purge_before)
+        dl = pl.read_parquet(data_dir() / "parquet" / "items.parquet").select(pl.col("Id").alias("CompetitionId"), "DeadlineDate")
+        qs = pl.read_parquet(data_dir() / "questions" / "train.parquet").filter(pl.col("grade") > 0).join(dl, on="CompetitionId")
+        bad = qs.group_by("qid").agg(pl.col("DeadlineDate").max().alias("e")).filter(pl.col("e") >= cut)["qid"]
+        n0 = tr["qid"].n_unique(); tr = tr.filter(~pl.col("qid").is_in(bad)); gtr = tr.group_by("qid", maintain_order=True).len()["len"].to_numpy()
+        print(f"purge-before {a.purge_before}: dropped {n0 - tr['qid'].n_unique()} of {n0} training questions")
     va, _, gva, _ = load(a.name, "val", codes)
     feats = [f for f in feats if f not in set(a.drop)]
     if not a.quiet:

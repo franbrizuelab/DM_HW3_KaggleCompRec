@@ -22,9 +22,11 @@ SCORES = REPO / "results" / "scores"
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("split"); ap.add_argument("--k", type=int, default=3); ap.add_argument("--ref", default=None)
-    ap.add_argument("--snapshots", action="store_true")
+    ap.add_argument("--snapshots", action="store_true"); ap.add_argument("--restrict", default=None, help="evaluate only the questions that this method has scores for (e.g. llm_names)")
     a = ap.parse_args()
     q = pl.read_parquet(questions_dir() / f"{a.split}.parquet")
+    if a.restrict:
+        q = q.filter(pl.col("qid").is_in(pl.read_parquet(SCORES / f"{a.restrict}_{a.split}.parquet")["qid"].unique()))
     key = cluster_keys(q).join(q.select("qid", "UserId", "snapshot").unique(), on="qid")
     universe = set(q["CompetitionId"].unique().to_list())
     runs = {p.stem.removesuffix(f"_{a.split}"): pl.read_parquet(p) for p in sorted(SCORES.glob(f"*_{a.split}.parquet"))}
