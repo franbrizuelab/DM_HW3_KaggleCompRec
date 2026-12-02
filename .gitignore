@@ -31,3 +31,4 @@ results/llm/*.log
 results/backtest/scores_*.parquet
 results/ext_tmp/
 results/ext_per_question.parquet
+report/figs/*.png

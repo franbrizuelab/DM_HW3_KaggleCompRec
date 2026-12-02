@@ -344,23 +344,29 @@ def _():
     save(f, "res_test_by_month", d, "The frozen test window, month by month", "NDCG@3 per snapshot. Sep 2025 is hard for everyone; from Oct the methods converge.")
 
 
-@fig("res_cold_start_buckets")
-def _():
+def cold_table() -> pl.DataFrame:
+    """NDCG@3 per bucket of the JOINED competition's prior teams, pooled 10-window backtest (question counts restricted to those windows)."""
     from metrics import bootstrap_diff_by, cluster_keys, per_question
     sc = pl.concat([pl.read_parquet(f) for t in ("_s3", "_s3t") for f in sorted(BT.glob(f"scores_*{t}.parquet"))])
     p0 = feats().filter(pl.col("grade") > 0).sort(["qid", "grade"], descending=[False, True]).group_by("qid", maintain_order=True).first().select("qid", "teams_before")
     bucket = p0.with_columns(pl.when(pl.col("teams_before") == 0).then(pl.lit("no team yet")).when(pl.col("teams_before") < 100).then(pl.lit("1-99 teams")).otherwise(pl.lit("100+ teams")).alias("b")).select("qid", "b")
     runs = {m: sc.filter(pl.col("method") == m).select("qid", "CompetitionId", "grade", "score") for m in ("mostpop", "lambdarank_p0", "lambdarank_p1", "lambdarank_p2")}
-    key = cluster_keys(runs["mostpop"].select("qid", "CompetitionId", "grade")); order = ["no team yet", "1-99 teams", "100+ teams"]; rows = []
-    for bk in order:
-        ids = bucket.filter(pl.col("b") == bk)["qid"]; sub = {m: d.filter(pl.col("qid").is_in(ids.implode())) for m, d in runs.items()}
+    in_bt = runs["mostpop"].select("qid").unique()
+    key = cluster_keys(runs["mostpop"].select("qid", "CompetitionId", "grade")); rows = []
+    for bk in ["no team yet", "1-99 teams", "100+ teams"]:
+        ids = bucket.filter(pl.col("b") == bk).join(in_bt, on="qid")["qid"]; sub = {m: d.filter(pl.col("qid").is_in(ids.implode())) for m, d in runs.items()}
         r = {"bucket": bk, "questions": int(ids.n_unique())}
         for m, d in sub.items():
             r[m] = float(per_question(d, 3)["ndcg"].mean())
         for m in ("lambdarank_p1", "lambdarank_p2"):
-            b = bootstrap_diff_by(sub[m], sub["lambdarank_p0"], key, "cluster", 3); r[m + "_minus_p0"], r[m + "_lo"], r[m + "_hi"] = b["diff"], b["ci_lo"], b["ci_hi"]
+            bb = bootstrap_diff_by(sub[m], sub["lambdarank_p0"], key, "cluster", 3); r[m + "_minus_p0"], r[m + "_lo"], r[m + "_hi"] = bb["diff"], bb["ci_lo"], bb["ci_hi"]
         rows.append(r)
-    T = pl.DataFrame(rows); f, ax = plt.subplots(figsize=(7.4, 3.8)); w = 0.2
+    return pl.DataFrame(rows)
+
+
+@fig("res_cold_start_buckets")
+def _():
+    T = cold_table(); order = ["no team yet", "1-99 teams", "100+ teams"]; f, ax = plt.subplots(figsize=(7.4, 3.8)); w = 0.2
     for j, (m, nm) in enumerate((("mostpop", "MostPop"), ("lambdarank_p0", "Raw metadata (P0)"), ("lambdarank_p1", "Knowledge graph (P1)"), ("lambdarank_p2", "LLM wiki (P2)"))):
         x = np.arange(3) + (j - 1.5) * w
         ax.bar(x, [T.filter(pl.col("bucket") == b)[m][0] for b in order], width=w - 0.025, color=MCOL[m], edgecolor="white", label=nm)
@@ -368,7 +374,7 @@ def _():
             lab(ax, xi, T.filter(pl.col("bucket") == b)[m][0] + 0.01, f"{T.filter(pl.col('bucket') == b)[m][0]:.2f}", ha="center", fontsize=7.5, color=INK)
     ax.set_xticks(range(3), [f"{b}\n(n={int(T.filter(pl.col('bucket') == b)['questions'][0]):,})" for b in order]); ax.set_ylabel("NDCG@3"); ax.set_ylim(0, 0.95); ax.grid(axis="x", visible=False); ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.0))
     ax.set_xlabel("teams already in the competition that the user joined (at the snapshot)")
-    save(f, "res_cold_start_buckets", T, "Does structure help brand-new competitions?", "Questions grouped by how many teams the JOINED competition already had at the snapshot; pooled backtest. Structure roughly doubles NDCG@3 for brand-new competitions.", top=0.82)
+    save(f, "res_cold_start_buckets", T, "Does structure help brand-new competitions?", "Questions grouped by how many teams the JOINED competition already had at the snapshot; pooled 10-window backtest (67,613 questions). Structure roughly doubles NDCG@3 for brand-new competitions.", top=0.82)
 
 
 @fig("res_cost_accuracy")
