@@ -119,14 +119,14 @@ def fig_concentration(n: dict) -> str:
 
 def fig_backtest() -> str:
     """Pooled NDCG@3 over the 9-fold rolling backtest (153 competitions). Reads results/backtest/summary_s3.csv and pairs_s3.csv."""
-    sm = pl.read_csv(REPO / "results" / "backtest" / "summary_s3.csv")
+    sm = pl.read_csv(REPO / "results" / "backtest" / "summary_all10.csv")
     names = {"random": "Random order", "mostpop": "MostPop", "lambdarank_p0": "LambdaRank P0 (raw metadata)", "lambdarank_p1": "LambdaRank P1 (KG)", "lambdarank_p2": "LambdaRank P2 (Wiki)", "oracle_pop": "Oracle with no user information"}
     rows = sorted(((names[r["method"]], r["NDCG@3"], r["method"]) for r in sm.to_dicts()), key=lambda t: t[1])
     W, x0, x1, top, rh = 780, 250, 640, 88, 34
     H = top + rh * len(rows) + 62
     sx = lambda v: x0 + v * (x1 - x0)  # noqa: E731
-    b = [text(24, 30, "Rolling backtest: NDCG@3, 9 half-year windows, 153 competitions", 16, INK, weight="600"),
-         text(24, 50, "Pooled over 59,425 questions, mean of 3 seeds. The spec's Jul-Dec 2025 test window is not included.", 12, INK2)]
+    b = [text(24, 30, "Rolling backtest: NDCG@3, 10 half-year windows, 168 competitions", 16, INK, weight="600"),
+         text(24, 50, "Pooled over 67,613 questions, mean of 3 seeds. The 10th window is the spec's frozen Jul-Dec 2025 test window.", 12, INK2)]
     lx = 24
     for lab, col in (("Reference (random, oracle)", NEUTRAL), ("Baselines (MostPop, raw metadata)", "#8fb8ee"), ("Structured input (KG, Wiki)", BLUE)):
         b += [f'<rect x="{lx}" y="{top - 30}" width="10" height="10" rx="2" fill="{col}"/>', text(lx + 15, top - 21, lab, 11, INK2)]
@@ -138,7 +138,7 @@ def fig_backtest() -> str:
         y = top + i * rh
         col = BLUE if key in ("lambdarank_p1", "lambdarank_p2") else NEUTRAL if key in ("random", "oracle_pop") else "#8fb8ee"
         b += [text(x0 - 12, y + 15, name, 13, INK, "end"), bar(x0, y, sx(v) - x0, 22, col), text(W - 24, y + 16, f"{v:.3f}", 13, INK, "end", "600")]
-    pr = {(r["a"], r["b"]): r for r in pl.read_csv(REPO / "results" / "backtest" / "pairs_s3.csv").to_dicts()}
+    pr = {(r["a"], r["b"]): r for r in pl.read_csv(REPO / "results" / "backtest" / "pairs_all10.csv").to_dicts()}
     f = lambda a, c: f"{pr[(a, c)]['diff']:+.3f} [{pr[(a, c)]['CI_comp_lo']:+.3f}, {pr[(a, c)]['CI_comp_hi']:+.3f}]"  # noqa: E731
     yb = top + rh * len(rows) + 34
     b += [text(24, yb, f"vs raw metadata (P0), 95% CI over competitions:  KG {f('p1', 'p0')}   Wiki {f('p2', 'p0')}", 12, INK2),
@@ -147,12 +147,44 @@ def fig_backtest() -> str:
                "Bar chart. " + "; ".join(f"{n} {v:.3f}" for n, v, _ in rows) + ".")
 
 
+def fig_test() -> str:
+    """Frozen spec test window (protocol A): reads results/metrics_test.csv written by 10_evaluate.py test --k 3 --ref lambdarank_p0_final."""
+    m = pl.read_csv(REPO / "results" / "metrics_test.csv")
+    names = {"random": "Random order", "contentknn": "Content-KNN", "mostpop": "MostPop", "lambdarank_p0_final": "LambdaRank P0 (raw metadata)",
+             "lambdarank_p1_final": "LambdaRank P1 (KG)", "lambdarank_p2_final": "LambdaRank P2 (Wiki)", "oracle_pop": "Oracle with no user information"}
+    rows = sorted(((names[r["method"]], r["NDCG@3"], r["method"], r) for r in m.to_dicts() if r["method"] in names), key=lambda t: t[1])
+    W, x0, x1, top, rh = 780, 250, 640, 88, 34
+    H = top + rh * len(rows) + 76
+    sx = lambda v: x0 + v * (x1 - x0)  # noqa: E731
+    b = [text(24, 30, "Frozen test window (Jul-Dec 2025): NDCG@3", 16, INK, weight="600"),
+         text(24, 50, f"{int(m['n_questions'][0]):,} questions, 27 competitions, 3 seeds, settings frozen before this run (tag frozen-2026-12-02).", 12, INK2)]
+    lx = 24
+    for lab, col in (("Reference (random, oracle)", NEUTRAL), ("Baselines (Content-KNN, MostPop, raw metadata)", "#8fb8ee"), ("Structured input (KG, Wiki)", BLUE)):
+        b += [f'<rect x="{lx}" y="{top - 30}" width="10" height="10" rx="2" fill="{col}"/>', text(lx + 15, top - 21, lab, 11, INK2)]
+        lx += 36 + 6.4 * len(lab)
+    for t in (0, 0.25, 0.5, 0.75, 1.0):
+        b.append(f'<line x1="{sx(t)}" y1="{top - 6}" x2="{sx(t)}" y2="{top + rh * len(rows) - 6}" stroke="{GRID}" stroke-width="1"/>')
+        b.append(text(sx(t), top + rh * len(rows) + 14, f"{t:.2f}", 11, INK2, "middle"))
+    for i, (name, v, key, _) in enumerate(rows):
+        y = top + i * rh
+        col = BLUE if key in ("lambdarank_p1_final", "lambdarank_p2_final") else NEUTRAL if key in ("random", "oracle_pop") else "#8fb8ee"
+        b += [text(x0 - 12, y + 15, name, 13, INK, "end"), bar(x0, y, sx(v) - x0, 22, col), text(W - 24, y + 16, f"{v:.3f}", 13, INK, "end", "600")]
+    d = {r["method"]: r for r in m.to_dicts()}
+    f = lambda k: f"{-d[k]['ref-this']:+.3f} [{-d[k]['CI_comp_hi']:+.3f}, {-d[k]['CI_comp_lo']:+.3f}]"  # noqa: E731  (ref-this = P0 - this)
+    yb = top + rh * len(rows) + 34
+    b += [text(24, yb, f"vs raw metadata (P0), 95% CI over competitions:  KG {f('lambdarank_p1_final')}   Wiki {f('lambdarank_p2_final')}", 12, INK2),
+          text(24, yb + 16, "Same direction and size as the backtest, but 27 competitions are too few for the intervals to exclude 0.", 12, INK2)]
+    return svg(W, H + 14, "".join(b), "Frozen test window NDCG@3 by method", "Bar chart. " + "; ".join(f"{n} {v:.3f}" for n, v, _, _ in rows) + ".")
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True)
     n = compute()
     (REPO / "results" / "readme_numbers.json").write_text(json.dumps(n, indent=2))
     (FIG / "results_val.svg").write_text(fig_results(n))
     (FIG / "join_concentration.svg").write_text(fig_concentration(n))
-    if (REPO / "results" / "backtest" / "pairs_s3.csv").exists():
+    if (REPO / "results" / "backtest" / "pairs_all10.csv").exists():
         (FIG / "backtest_pooled.svg").write_text(fig_backtest())
+    if (REPO / "results" / "metrics_test.csv").exists():
+        (FIG / "results_test.svg").write_text(fig_test())
     print("wrote", [p.name for p in FIG.glob("*.svg")], "| oracle", round(n["oracle_ndcg3"], 4))

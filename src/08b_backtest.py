@@ -34,10 +34,10 @@ CAT = ["segment", "kg_dtype", "kg_mfam"]
 DROP = {"qid", "UserId", "snapshot", "CompetitionId", "grade", "Metric"}
 
 
-def load_all() -> pl.DataFrame:
-    df = pl.concat([pl.read_parquet(FEAT / "p0_train.parquet"), pl.read_parquet(FEAT / "p0_val.parquet")])
+def load_all(splits=("train", "val")) -> pl.DataFrame:
+    df = pl.concat([pl.read_parquet(FEAT / f"p0_{sp}.parquet") for sp in splits])
     for extra in ("kg", "wiki"):
-        e = pl.concat([pl.read_parquet(FEAT / f"{extra}_train.parquet"), pl.read_parquet(FEAT / f"{extra}_val.parquet")])
+        e = pl.concat([pl.read_parquet(FEAT / f"{extra}_{sp}.parquet") for sp in splits])
         df = df.join(e, on=["qid", "CompetitionId"], how="left")
     dl = pl.read_parquet(parquet_dir() / "items.parquet").select(pl.col("Id").alias("CompetitionId"), "DeadlineDate")
     df = df.join(dl, on="CompetitionId", how="left")
@@ -65,12 +65,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, nargs="+", default=[0]); ap.add_argument("--no-purge", action="store_true")
     ap.add_argument("--sets", nargs="+", default=["p0", "p1", "p2"]); ap.add_argument("--tag", default="")
+    ap.add_argument("--test-window", action="store_true", help="run ONLY the spec test window (2025-07..12) as a 10th window; frozen config")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    allq = load_all()
-    base = {n: pl.concat([pl.read_parquet(REPO / "results" / "scores" / f"{n}_{sp}.parquet") for sp in ("train", "val")]) for n in ("random", "mostpop", "oracle_pop")}
+    allq = load_all(("train", "val", "test") if a.test_window else ("train", "val"))
+    windows = [(date(2025, 7, 1), date(2025, 12, 1))] if a.test_window else WINDOWS
+    base = {n: pl.concat([pl.read_parquet(REPO / "results" / "scores" / f"{n}_{sp}.parquet") for sp in ("train", "val", "test")]) for n in ("random", "mostpop", "oracle_pop")}
     res = []
-    for (t0, t1) in WINDOWS:
+    for (t0, t1) in windows:
         te = allq.filter((pl.col("snapshot") >= t0) & (pl.col("snapshot") <= t1))
         pre = allq.filter(pl.col("snapshot") < t0)
         snaps = sorted(pre["snapshot"].unique().to_list())

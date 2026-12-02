@@ -3,7 +3,7 @@
 **Knowledge graph vs. LLM wiki vs. raw metadata for cold-start competition recommendation**
 NYCU Data Mining, HW3 · **Group 13** · work in progress · deadline 2026-12-14
 
-> **Status (2026-12-02): about half of the experiments are done. Everything below marked _provisional_ is validation-only; the frozen test set has not been run yet.**
+> **Status (2026-12-02): the frozen test window has been run once (settings tagged `frozen-2026-12-02` before the run). Slices, the cost table, the LLM test run and the faithfulness check are still being finished.**
 > [Plan and timeline](PLAN.md) · [Paper draft source](report/main.tex) · spec: course handout (not in this repo)
 
 ## TL;DR
@@ -15,7 +15,7 @@ NYCU Data Mining, HW3 · **Group 13** · work in progress · deadline 2026-12-14
 | **Output** | A ranked shortlist of the currently open competitions (we score the top 3). The LLM version adds a one-line reason for each pick. |
 | **Methods** | Describe each competition three ways: a plain table (**raw metadata**), a **knowledge graph** linking competitions, metrics, data types, hosts and users, or a **wiki page** written by a local LLM. Feed each to the same ranker (LightGBM) and to an LLM reranker (Qwen3-8B), and compare with simple baselines (random, most popular, content similarity). A strict time split means no model ever sees the future. |
 | **Expectations** | The knowledge graph should help most for users with little history and for unfamiliar data types, at some build cost. Honest caveat: popularity already predicts most joins, so the gain may be small or absent. Either answer is reported with confidence intervals. |
-| **So far** | _Provisional; the frozen test window has not been run._ Over a 9-window rolling backtest (153 competitions) both the **knowledge graph** and the **wiki** features beat raw metadata (NDCG@3 0.620 and 0.629 vs 0.562; clearly more than chance across competitions), and the wiki is not distinguishable from the graph. A zero-shot 8B LLM reranker stays far below the trained ranker. |
+| **So far** | Across a 10-window rolling backtest (168 competitions, including the frozen Jul-Dec 2025 test window) both the **knowledge graph** and the **wiki** features beat raw metadata in **every** window (NDCG@3 0.614 and 0.621 vs 0.558), and the wiki is not distinguishable from the graph. On the frozen test window alone the same ordering holds (0.566 / 0.565 vs 0.527) but 27 competitions are too few for the intervals to exclude zero. A zero-shot 8B LLM reranker stays far below the trained ranker. |
 
 ## The question
 
@@ -92,22 +92,44 @@ Two data problems found and handled (details in [§ Deviations](#deviations-from
 
 ## Results so far (provisional)
 
-### Headline: rolling-origin backtest, 153 competitions
+### Headline: rolling-origin backtest, 168 competitions
 
-A single validation window has only 21 competitions, which is too few to separate methods. We therefore also move the test window: nine half-year windows from 2021 to mid-2025, training only on the past (with questions whose labels were not yet known purged). The spec's Jul-Dec 2025 test window is **not** part of this and stays untouched.
+A single window has only 21 to 27 competitions, which is too few to separate methods. We therefore also move the test window: ten half-year windows from 2021 to the end of 2025, training only on the past (with questions whose labels were not yet known purged). The tenth window is the spec's frozen Jul-Dec 2025 test window.
 
-<img src="docs/figures/backtest_pooled.svg" alt="Bar chart of pooled NDCG@3 over nine backtest windows: random 0.338, MostPop 0.521, LambdaRank on raw metadata 0.562, on the knowledge graph 0.620, on the wiki 0.629; an oracle with no user information reaches 0.674." width="780">
+<img src="docs/figures/backtest_pooled.svg" alt="Bar chart of pooled NDCG@3 over ten backtest windows: random 0.328, MostPop 0.509, LambdaRank on raw metadata 0.558, on the knowledge graph 0.614, on the wiki 0.621; an oracle with no user information reaches 0.670." width="780">
 
 | Comparison (NDCG@3) | Difference | 95% CI, resampling competitions | Windows won |
 |---|---|---|---|
-| KG (P1) − raw metadata (P0) | **+0.058** | [+0.023, +0.092] | 9 of 9 |
-| Wiki (P2) − raw metadata (P0) | **+0.066** | [+0.033, +0.102] | 9 of 9 |
-| Wiki (P2) − KG (P1) | +0.008 | [−0.015, +0.032] | 6 of 9 |
-| Raw metadata (P0) − MostPop | +0.042 | [−0.014, +0.097] | 6 of 9 |
-| KG (P1) − MostPop | +0.100 | [+0.057, +0.147] | 9 of 9 |
-| Wiki (P2) − MostPop | +0.108 | [+0.059, +0.157] | 9 of 9 |
+| KG (P1) − raw metadata (P0) | **+0.056** | [+0.028, +0.089] | 10 of 10 |
+| Wiki (P2) − raw metadata (P0) | **+0.063** | [+0.032, +0.094] | 10 of 10 |
+| Wiki (P2) − KG (P1) | +0.007 | [−0.019, +0.030] | 6 of 10 |
+| Raw metadata (P0) − MostPop | +0.049 | [−0.006, +0.098] | 7 of 10 |
+| KG (P1) − MostPop | +0.105 | [+0.063, +0.151] | 10 of 10 |
+| Wiki (P2) − MostPop | +0.112 | [+0.068, +0.158] | 10 of 10 |
 
-One fixed configuration for every feature set, 3 seeds, 59,425 questions. Intervals resample competitions, the unit a method has to generalise over; resampling users (the spec's default) gives far narrower intervals that overstate certainty.
+One fixed configuration for every feature set, 3 seeds, 67,613 questions. Intervals resample competitions, the unit a method has to generalise over; resampling users (the spec's default) gives far narrower intervals that overstate certainty.
+
+### Frozen test window (spec protocol, run once)
+
+Settings, input hashes and the evaluation plan were committed and tagged (`frozen-2026-12-02`, [`results/frozen_config.json`](results/frozen_config.json)) before this run. Models are trained on the train split only, early-stopped on validation, 3 seeds.
+
+<img src="docs/figures/results_test.svg" alt="Bar chart of NDCG@3 on the frozen test window: random 0.256, Content-KNN 0.377, MostPop 0.427, LambdaRank on raw metadata 0.527, on the wiki 0.565, on the knowledge graph 0.566; an oracle with no user information reaches 0.638." width="780">
+
+<details>
+<summary>Table view</summary>
+
+| Method | NDCG@3 | NDCG@5 | HitRate@1 | MRR |
+|---|---|---|---|---|
+| Random order (expected 0.256) | 0.256 | see `results/metrics_test_k5.csv` | 0.140 | 0.351 |
+| Content-KNN | 0.377 | | 0.256 | 0.454 |
+| MostPop | 0.427 | | 0.271 | 0.482 |
+| LambdaRank P0 (raw metadata) | 0.527 | | 0.355 | 0.559 |
+| LambdaRank P2 (wiki) | 0.565 | | 0.410 | 0.599 |
+| LambdaRank P1 (KG) | 0.566 | | 0.427 | 0.603 |
+| Oracle with no user information (uses the labels) | 0.638 | | 0.461 | 0.652 |
+
+Versus raw metadata, 95% CI over competitions: KG +0.039 [−0.029, +0.108], wiki +0.038 [−0.022, +0.111]. Resampling users (the spec's default) would give intervals that exclude zero, but with 27 competitions that overstates certainty. The same test window run through the backtest's fixed configuration gives P0 0.525, wiki 0.565, KG 0.568.
+</details>
 
 ### Single validation window (21 competitions)
 
@@ -160,7 +182,7 @@ The three variants differ only in how each candidate is described; the history a
 </details>
 
 2. **Personalisation headroom is small.** An oracle that knows the true future join counts but uses no user information scores 0.764 on validation and 0.674 over the backtest. Gains from user-specific structure must come from the gap above that.
-3. **Structure helps, but only a many-competition evaluation shows it.** The first validation window suggested the KG was worse than raw metadata; across 153 competitions the KG and the wiki both win in all nine windows. The wiki is not distinguishable from the KG.
+3. **Structure helps, but only a many-competition evaluation shows it.** The first validation window suggested the KG was worse than raw metadata; across 168 competitions the KG and the wiki both win in all ten windows, including the frozen test window. The wiki is not distinguishable from the KG.
 4. **A zero-shot 8B LLM does not help.** It needs the popularity cue just to reach 0.44-0.50, stays far below MostPop and the trained ranker, and richer text (wiki, KG) does not improve it.
 5. **User-level confidence intervals are too optimistic.** On validation, P0 − MostPop is +0.094 with a user-level 95% CI of [+0.086, +0.101] but [−0.037, +0.221] when resampling competitions.
 6. **Ranker over-fits to competition identity.** High-cardinality competition columns (such as the metric name) let it memorise per-competition popularity; dropping that column raised every ranker.
@@ -177,10 +199,11 @@ The three variants differ only in how each candidate is described; the history a
 | Leakage-safe `asof` views + tests (mutation-checked, passing on the real data) | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Baselines (random, MostPop, Content-KNN), evaluator with competition-clustered CIs | done | `▰▰▰▰▰▰▰▰▰▰` |
 | P0 raw metadata, P1 knowledge graph, P2 wiki (681 pages, 40 min, 0 errors) rankers | done | `▰▰▰▰▰▰▰▰▰▰` |
-| Rolling-origin backtest (153 competitions, 3 seeds) | done | `▰▰▰▰▰▰▰▰▰▰` |
+| Rolling-origin backtest (168 competitions, 3 seeds) and the single frozen test run | done | `▰▰▰▰▰▰▰▰▰▰` |
 | LLM reranker: prompts, rented-GPU runner, parser, validation runs | done on validation; test run pending | `▰▰▰▰▰▰▰▱▱▱` |
 | KG ablations (22 configs, parallel on Modal), real-data leakage run, leak demo, skill test | done | `▰▰▰▰▰▰▰▰▰▰` |
-| Freeze settings, single test run, slices, cost table, cases, faithfulness check | planned | `▱▱▱▱▱▱▱▱▱▱` |
+| Freeze and tag settings; single frozen test run | done | `▰▰▰▰▰▰▰▰▰▰` |
+| LLM test run (600 questions), slices, cost table, cases, wiki faithfulness check | in progress | `▰▰▱▱▱▱▱▱▱▱` |
 | Paper (skeleton compiled, results being filled in) | in progress | `▰▰▰▰▰▱▱▱▱▱` |
 
 ```mermaid
@@ -192,9 +215,8 @@ gantt
     Data, questions, baselines, three rankers, backtest, LLM validation runs :done, 2026-12-02, 1d
     section Next
     KG ablations, real-data leakage run, skill test    :done, 2026-12-02, 1d
-    Freeze settings                                    :active, 2026-12-02, 1d
-    Single test run                                    :2026-12-03, 1d
-    Slices, cost, cases, faithfulness check            :2026-12-03, 1d
+    Freeze settings and single test run                :done, 2026-12-02, 1d
+    Slices, cost, cases, faithfulness check            :active, 2026-12-02, 2d
     section Paper
     Fill all results, full draft                       :2026-12-04, 2d
     Slides, rehearsal, buffer                          :2026-12-06, 4d
@@ -260,7 +282,7 @@ The wiki pages come from a local Ollama server (`qwen3:8b`, temperature 0, think
 - Questions keep only users who join something in the window: the task is "which competition", not "whether to compete".
 - Tags and overviews may be edited after launch (a small leakage risk); the wiki prompt forbids outside knowledge but cannot guarantee it.
 - The headline backtest uses one fixed configuration per feature set and no per-window tuning; validation numbers were selected on the validation window itself.
-- The spec's Jul-Dec 2025 test window has not been run; all numbers here are provisional until the settings are frozen.
+- The frozen test window has only 27 competitions, so its intervals are wide; the backtest is the better-powered evidence.
 - The LLM track is a zero-shot 8B model on a 300-question validation sample.
 
 ## Data and credits
