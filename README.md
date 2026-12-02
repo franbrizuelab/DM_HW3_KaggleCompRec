@@ -3,7 +3,7 @@
 **Knowledge graph vs. LLM wiki vs. raw metadata for cold-start competition recommendation**
 NYCU Data Mining, HW3 · **Group 13** · work in progress · deadline 2026-12-14
 
-> **Status (2026-12-02): the frozen test window has been run once (settings tagged `frozen-2026-12-02` before the run). Slices, the cost table, the LLM test run and the faithfulness check are still being finished.**
+> **Status (2026-12-02): all experiments are finished, including the single frozen test run (settings tagged `frozen-2026-12-02` before it). What remains is writing: member names, a bibliography check, polishing and slides.**
 > [Plan and timeline](PLAN.md) · [Paper draft source](report/main.tex) · spec: course handout (not in this repo)
 
 ## TL;DR
@@ -214,6 +214,7 @@ Structure helps most for users with little history (+0.070 vs +0.042) and for Pl
 9. **The KG helps mainly by describing the new competition, not through user paths.** In 22 parallel ablations (feature-group drop-one and add-one, one seed) no single group is critical (drop-one effects −0.018 to +0.009 NDCG@3; most intervals include 0). The largest losses come from removing candidate-descriptive groups (segment, host, reward band). Adding KG to the wiki features gains nothing (0.626 vs 0.623).
 10. **Structure does _not_ help for unfamiliar data types.** On questions whose joined competition has a data type the user never tried, raw metadata beats the KG by 0.078 NDCG@3 (and the wiki by 0.039): history-based structure has nothing to say about a new data type.
 11. **Skill is mostly general.** Predicting the finish percentile of competitions a user did join, the KG's skill features reach Spearman 0.366 (AUC 0.684 for a top-half finish) against 0.112 without them, but a plain "user's mean past percentile" already gets 0.341 (AUC 0.667); the KG gain over it is +0.025 [+0.007, +0.041]. A per-data-type mean is _worse_ than the overall mean (0.292).
+12. **The wiki is largely faithful but not perfect.** On 50 sampled pages the format, metric line and direction are correct on 50/50 and no page contains a number absent from its source; reading the five highest-risk pages found two supported, one plausible-but-unsupported inference and one error (a game labelled "Data: text"). None of the LLM's 16,117 one-line reasons cites a number missing from its prompt. See [`results/wiki_faithfulness_review.md`](results/wiki_faithfulness_review.md) and [`results/cases.md`](results/cases.md).
 
 ## Progress
 
@@ -227,8 +228,8 @@ Structure helps most for users with little history (+0.070 vs +0.042) and for Pl
 | LLM reranker: prompts, rented-GPU runner, parser, validation runs | done on validation; test run pending | `▰▰▰▰▰▰▰▱▱▱` |
 | KG ablations (22 configs, parallel on Modal), real-data leakage run, leak demo, skill test | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Freeze and tag settings; single frozen test run | done | `▰▰▰▰▰▰▰▰▰▰` |
-| LLM test run (600 questions), slices, cost table, cases, wiki faithfulness check | in progress | `▰▰▱▱▱▱▱▱▱▱` |
-| Paper (skeleton compiled, results being filled in) | in progress | `▰▰▰▰▰▱▱▱▱▱` |
+| LLM test run (600 questions), slices, cost table, case studies, wiki faithfulness check | done | `▰▰▰▰▰▰▰▰▰▰` |
+| Paper (8 pages, all results filled in; names, bibliography check and polish pending) | in progress | `▰▰▰▰▰▰▰▰▱▱` |
 
 ```mermaid
 gantt
@@ -240,9 +241,9 @@ gantt
     section Next
     KG ablations, real-data leakage run, skill test    :done, 2026-12-02, 1d
     Freeze settings and single test run                :done, 2026-12-02, 1d
-    Slices, cost, cases, faithfulness check            :active, 2026-12-02, 2d
+    Slices, cost, cases, faithfulness check            :done, 2026-12-02, 1d
     section Paper
-    Fill all results, full draft                       :2026-12-04, 2d
+    Names, bibliography check, polish, full draft      :active, 2026-12-03, 3d
     Slides, rehearsal, buffer                          :2026-12-06, 4d
     Deadline                                           :milestone, 2026-12-14, 0d
 ```

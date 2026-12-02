@@ -110,3 +110,12 @@ leak check, LLM prompts + rented-GPU runner + parser, validation runs of all thr
 | g | Paper: fill TODOs, verify bibliography, slides | 1.5-2 days |
 
 Target: all paper data complete **Dec 3 afternoon**, earlier than the morning plan because the LLM test run no longer needs an overnight slot.
+
+## Final update (evening of Dec 2)
+
+All experiments are done: frozen test run (tag `frozen-2026-12-02`), 10-window backtest, slices, cost table, case studies, Wiki faithfulness
+check, LLM test run, ablations, skill test, leak demo. Open items are writing-only:
+1. member names and emails in the paper and README (needs the team);
+2. verify the remaining bibliography entries (three were checked on the web; the rest were written from memory);
+3. confirm the ethics statement against course requirements;
+4. polish, optional LightGCN one-run demonstration (not done), slides and rehearsal.
