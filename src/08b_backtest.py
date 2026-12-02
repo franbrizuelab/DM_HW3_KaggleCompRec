@@ -108,7 +108,7 @@ if __name__ == "__main__":
             pq = per_question(d, 3)
             r = {"method": m, "NDCG@3": float(pq["ndcg"].mean()), "HitRate@1": float(pq["hit1"].mean()), "MRR": float(pq["mrr"].mean()), "questions": pq.height}
             if m != ref and ref in ms:
-                c = bootstrap_diff_by(ms[ref], d, key, "cluster")
+                c = bootstrap_diff_by(ms[ref], d, key, "cluster", 3)
                 r.update({"p0_minus_this": c["diff"], "CI_lo": c["ci_lo"], "CI_hi": c["ci_hi"], "clusters": c["n_clusters"]})
             rows.append(r)
         summ = pl.DataFrame(rows, strict=False).sort("NDCG@3")
