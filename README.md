@@ -15,7 +15,7 @@ NYCU Data Mining, HW3 · **Group 13** · work in progress · deadline 2026-12-14
 | **Output** | A ranked shortlist of the currently open competitions (we score the top 3). The LLM version adds a one-line reason for each pick. |
 | **Methods** | Describe each competition three ways: a plain table (**raw metadata**), a **knowledge graph** linking competitions, metrics, data types, hosts and users, or a **wiki page** written by a local LLM. Feed each to the same ranker (LightGBM) and to an LLM reranker (Qwen3-8B), and compare with simple baselines (random, most popular, content similarity). A strict time split means no model ever sees the future. |
 | **Expectations** | The knowledge graph should help most for users with little history and for unfamiliar data types, at some build cost. Honest caveat: popularity already predicts most joins, so the gain may be small or absent. Either answer is reported with confidence intervals. |
-| **So far** | Across a 10-window rolling backtest (168 competitions, including the frozen Jul-Dec 2025 test window) both the **knowledge graph** and the **wiki** features beat raw metadata in **every** window (NDCG@3 0.614 and 0.621 vs 0.558), and the wiki is not distinguishable from the graph. On the frozen test window alone the same ordering holds (0.566 / 0.565 vs 0.527) but 27 competitions are too few for the intervals to exclude zero. A zero-shot 8B LLM reranker stays far below the trained ranker. |
+| **So far** | Across a 10-window rolling backtest (168 competitions, including the frozen Jul-Dec 2025 test window) both the **knowledge graph** and the **wiki** features beat raw metadata in **every** window (NDCG@3 0.614 and 0.621 vs 0.558), and the wiki is not distinguishable from the graph. On the frozen test window alone the same ordering holds (0.566 / 0.565 vs 0.527) but 27 competitions are too few for the intervals to exclude zero. A zero-shot 8B LLM reranker stays far below the trained ranker, and structure does _not_ help for data types the user has never tried. |
 
 ## The question
 
@@ -151,16 +151,39 @@ Versus raw metadata, 95% CI over competitions: KG +0.039 [−0.029, +0.108], wik
 Each feature set got the same 8-configuration grid, selected on this window. On this one window the KG looked worse than raw metadata, which the backtest above shows was window-specific.
 </details>
 
-### LLM reranker (Qwen3-8B, 300 validation questions x 3 prompt variants)
+### LLM reranker (Qwen3-8B, zero-shot)
 
-| Prompt | NDCG@3, no popularity cue | NDCG@3, with "teams joined so far" cue |
+Same 600 questions of the **frozen test window**, three prompt variants that differ only in how each candidate is described (the history and a "teams joined so far" cue are identical; mean prompt length gap between variants 526 tokens, a little above the spec's "about 500"):
+
+| Method (600 test questions) | NDCG@3 | HitRate@1 |
 |---|---|---|
-| Names only | 0.300 | **0.496** |
-| + wiki text | 0.333 | 0.454 |
-| + KG paths | 0.352 | 0.442 |
-| _reference on the same questions:_ random 0.314 · MostPop 0.662 · LambdaRank P0 0.758 | | |
+| Random order | 0.245 | 0.140 |
+| Content-KNN | 0.355 | 0.248 |
+| **LLM, KG paths** | 0.373 | 0.220 |
+| **LLM, wiki text** | 0.382 | 0.233 |
+| **LLM, names only** | 0.395 | 0.247 |
+| MostPop | 0.491 | 0.325 |
+| LambdaRank P0 (raw metadata) | 0.578 | 0.395 |
+| LambdaRank P2 (wiki) | 0.608 | 0.458 |
+| LambdaRank P1 (KG) | 0.609 | 0.440 |
+| Oracle with no user information | 0.682 | 0.497 |
 
-The three variants differ only in how each candidate is described; the history and the popularity cue are identical (prompt lengths within about 450 tokens of each other). Runs on one rented L40S via vLLM: about 0.12-0.14 s per prompt, versus an estimated 6-9 s locally.
+The 8B model stays close to Content-KNN, far below MostPop and the trained rankers, and richer candidate text does not help (the validation sample showed the same: 0.496 / 0.454 / 0.442 for names / wiki / KG; without the popularity cue 0.300 / 0.333 / 0.352). No answer failed to parse; 11-18% of answers left at least one candidate out, which was appended in MostPop order as the spec prescribes. Generation took about 0.17 s per prompt on one rented L40S (vLLM, bf16), against an estimated 6-9 s locally; see the [cost table](results/cost_table.md).
+
+### Slices (spec 7.2)
+
+A question belongs to a slice by its joined candidate or by the user. NDCG@3 over the pooled 10-window backtest (the frozen test window alone has the same signs but intervals that include zero); 95% CIs resample competitions.
+
+| Slice | Questions | Competitions | MostPop | P0 raw | P1 KG | P2 wiki | KG − P0 | Wiki − P0 |
+|---|---|---|---|---|---|---|---|---|
+| Users with 3-5 past competitions | 22,567 | 165 | 0.492 | 0.544 | 0.615 | 0.616 | **+0.070** [+0.033, +0.113] | **+0.072** [+0.036, +0.114] |
+| Users with more than 10 | 28,300 | 167 | 0.531 | 0.573 | 0.614 | 0.625 | **+0.042** [+0.013, +0.070] | **+0.053** [+0.026, +0.082] |
+| Joined data type never tried by the user | 11,480 | 146 | 0.515 | **0.603** | 0.525 | 0.564 | **−0.078** [−0.114, −0.046] | **−0.039** [−0.071, −0.008] |
+| Featured + Research | 64,541 | 159 | 0.530 | 0.571 | 0.617 | 0.624 | **+0.046** [+0.019, +0.076] | **+0.052** [+0.024, +0.082] |
+| Playground | 3,072 | 38 | 0.077 | 0.276 | 0.551 | 0.568 | +0.275 [+0.017, +0.459] | +0.292 [+0.005, +0.537] |
+| Joined host never entered by the user | 50,864 | 167 | 0.536 | 0.569 | 0.590 | 0.601 | +0.021 [−0.006, +0.054] | **+0.033** [+0.004, +0.062] |
+
+Structure helps most for users with little history (+0.070 vs +0.042) and for Playground, where popularity fails (MostPop 0.077). **It does worse, not better, when the user is trying a data type they have never entered**: the KG and wiki features lean on the user's history, which says nothing about a new data type, while raw metadata still carries popularity. This contradicts our initial expectation and is reported as such.
 
 ### What we have learned so far
 
@@ -189,7 +212,8 @@ The three variants differ only in how each candidate is described; the history a
 7. **The boundary-label leak we worried about is negligible here.** Purging training questions whose labels were not yet known at the split date removes 564 of 78,951 questions and moves validation NDCG@3 by −0.006 (P0), +0.006 (P1) and −0.003 (P2). We apply it anyway.
 8. **Leakage would have been catastrophic for the KG.** Rebuilding every feature with a cutoff of s + 30 days (the spec's leak demo) lifts the KG ranker from 0.716 to **0.994** validation NDCG@3, because the user's own in-window joins leak into the history features; raw metadata moves only +0.009, bounded by the 0.764 oracle. This is why every feature goes through `asof(s)`.
 9. **The KG helps mainly by describing the new competition, not through user paths.** In 22 parallel ablations (feature-group drop-one and add-one, one seed) no single group is critical (drop-one effects −0.018 to +0.009 NDCG@3; most intervals include 0). The largest losses come from removing candidate-descriptive groups (segment, host, reward band). Adding KG to the wiki features gains nothing (0.626 vs 0.623).
-10. **Skill is mostly general.** Predicting the finish percentile of competitions a user did join, the KG's skill features reach Spearman 0.366 (AUC 0.684 for a top-half finish) against 0.112 without them, but a plain "user's mean past percentile" already gets 0.341 (AUC 0.667); the KG gain over it is +0.025 [+0.007, +0.041]. A per-data-type mean is _worse_ than the overall mean (0.292).
+10. **Structure does _not_ help for unfamiliar data types.** On questions whose joined competition has a data type the user never tried, raw metadata beats the KG by 0.078 NDCG@3 (and the wiki by 0.039): history-based structure has nothing to say about a new data type.
+11. **Skill is mostly general.** Predicting the finish percentile of competitions a user did join, the KG's skill features reach Spearman 0.366 (AUC 0.684 for a top-half finish) against 0.112 without them, but a plain "user's mean past percentile" already gets 0.341 (AUC 0.667); the KG gain over it is +0.025 [+0.007, +0.041]. A per-data-type mean is _worse_ than the overall mean (0.292).
 
 ## Progress
 

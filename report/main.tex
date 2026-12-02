@@ -31,7 +31,7 @@ Knowledge Graph vs.\ LLM Wiki vs.\ Raw Metadata for Cold-Start Competition Recom
 Experienced Kagglers choose where to spend one to three months of effort, and every new competition arrives with no interaction history.
 We build a leakage-safe, time-split benchmark of \textbf{681} Featured, Research and Playground competitions from Meta Kaggle and ask: when recommending brand-new competitions, does structuring the metadata into a knowledge graph (KG) rank better than raw metadata or an LLM-written wiki, and at what cost?
 All three representations feed the same LightGBM LambdaRank model and, on a sample, the same local LLM reranker (Qwen3-8B).
-\todo{One-sentence headline result and cost once test numbers are frozen.}
+Across ten rolling windows (168 competitions, including the frozen Jul--Dec 2025 test window) both the KG and the wiki beat raw metadata in every window (NDCG@3 0.614 and 0.621 vs.\ 0.558), the wiki is not distinguishable from the KG, and a zero-shot 8B LLM reranker does not help; structure does \emph{not} help when the user tries an unfamiliar data type. The KG costs seconds to build, the wiki about 40 minutes of GPU time.
 \end{abstract}
 
 %% ------------------------------------------------------------------------------------------------------------------
@@ -198,7 +198,7 @@ The graph reaches the models in two ways: as \emph{features} (path counts user$\
 \label{sec:wiki}
 A local LLM (Qwen3-8B via Ollama, temperature 0, thinking off) writes one Markdown page per competition from the same launch-time fields, plus the overview and data description. Forum posts are excluded because each page is built once and later posts would leak into earlier snapshots. The prompt forbids outside knowledge but cannot guarantee it; we check faithfulness on 50 sampled pages (\S\ref{sec:faith}).
 For the ranker, each page is embedded with a sentence-embedding model \citep{reimers2019sbert}; features are the maximum and mean cosine similarity to the user's past competition pages. For the LLM, the page text is the candidate description.
-\todo{Wiki build cost: mean tokens/page and total minutes from \texttt{results/wiki\_log.jsonl}. (Measured so far: about 1,100 prompt and 80 output tokens per page.)}
+Building the 681 pages took 39 minutes on a local GPU (about 1{,}063 prompt and 80 output tokens per page, no failures).
 
 \subsection{A processed example}
 \label{sec:example}
@@ -245,7 +245,7 @@ One group per question, label = grade, \texttt{objective=lambdarank}, label gain
 
 \paragraph{LLM reranker.}
 Qwen3-8B (4-bit, Ollama), temperature 0, thinking off, on a fixed sample of 600 test questions with three prompt variants (names only, Wiki text, KG paths), each capped to within about $\pm500$ tokens. Missing candidates are appended in MostPop order and the rate is reported.
-\todo{Final prompt template, frozen on 100 validation questions.}
+The prompt template (history, candidates, task, JSON format) and its popularity cue were fixed on validation questions before the test run; ids may be given as the \# number or as the competition id, and the parser accepts both.
 
 \paragraph{Hardware.}
 RTX 2080 Ti (11\,GB, Turing, no bfloat16), 6-core CPU, 31\,GB RAM. vLLM's newer engine needs compute capability 8.0, so we use Ollama; the NVIDIA driver (535) is older than the CUDA build requires, so Ollama runs on Vulkan, about 65 tokens/s for Qwen3-8B.
@@ -265,33 +265,10 @@ RTX 2080 Ti (11\,GB, Turing, no bfloat16), 6-core CPU, 31\,GB RAM. vLLM's newer 
 
 \subsection{Main comparison}
 \label{sec:main}
-Table~\ref{tab:main} shows the current \emph{validation} numbers (blue = provisional; the test set has not been run).
-\textbf{The test set is run once, after every setting is frozen.} We report mean $\pm$ std over three seeds for trained models, and 1,000 bootstrap resamples over users for the 95\% CI of NDCG@3 differences.
+All settings were fixed and tagged in the repository (\texttt{frozen-2026-12-02}) before the test window was evaluated, and the test window was run once. We report NDCG@3 (median candidates 8--9), mean of three seeds for trained models, and 95\% confidence intervals that resample \emph{competitions}: users in one snapshot share the same few candidates, so resampling users, the usual choice, gives intervals that overstate certainty (on validation, P0 $-$ MostPop is $+0.094$ [$+0.086$, $+0.101$] over users but [$-0.037$, $+0.221$] over competitions).
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Method & NDCG@3 & Recall@3 & MRR \\
-\midrule
-Random (floor) & \prov{0.283} & \prov{0.392} & \prov{0.367} \\
-Content-KNN & \prov{0.367} & \prov{0.465} & \prov{0.445} \\
-MostPop & \prov{0.657} & \prov{0.857} & \prov{0.627} \\
-LambdaRank P0 (raw) & \prov{0.752$^\dagger$} & \todo{} & \todo{} \\
-LambdaRank P0+P2 (Wiki) & \todo{} & \todo{} & \todo{} \\
-LambdaRank P0+P1 (KG) & \prov{0.719$^\dagger$} & \todo{} & \todo{} \\
-\midrule
-LLM, names only & \todo{} & \todo{} & \todo{} \\
-LLM + Wiki text & \todo{} & \todo{} & \todo{} \\
-LLM + KG paths & \todo{} & \todo{} & \todo{} \\
-\bottomrule
-\end{tabular}
-\caption{Validation results, 5,804 questions. $^\dagger$Best of an 8-configuration grid, one seed; each feature set got the same grid. Not final.}
-\label{tab:main}
-\end{table}
-
-\paragraph{Rolling backtest (provisional).}
-Because validation has only 21 competitions, we also evaluate on nine half-year windows from 2021 to mid-2025 (153 competitions, 59{,}425 questions), training only on the past and purging training questions whose labels were not yet known; the spec's Jul--Dec 2025 test window is not used here. One configuration is shared by all feature sets. Table~\ref{tab:backtest} shows pooled NDCG@3: raw metadata 0.562, KG 0.620, Wiki 0.629, MostPop 0.521, random 0.338, and a no-user-information oracle 0.674. The KG and the Wiki each beat raw metadata in all nine windows (95\% CIs over competitions: +0.058 [+0.023, +0.092] and +0.066 [+0.033, +0.102]); Wiki versus KG is not distinguishable (+0.008 [$-$0.015, +0.032]).
+\paragraph{Frozen test window (Jul--Dec 2025).}
+Table~\ref{tab:test} shows the result on the 8{,}188 test questions (27 competitions). Both structured representations are ahead of raw metadata by about $0.04$ NDCG@3 (KG $+0.039$ [$-0.029$, $+0.108$], Wiki $+0.038$ [$-0.022$, $+0.111$]); with only 27 competitions the intervals include zero.
 
 \begin{table}[t]
 \centering\small
@@ -299,35 +276,110 @@ Because validation has only 21 competitions, we also evaluate on nine half-year 
 \toprule
 Method & NDCG@3 & HitRate@1 & MRR \\
 \midrule
-Random & \prov{0.338} & \prov{0.188} & \prov{0.413} \\
-MostPop & \prov{0.521} & \prov{0.346} & \prov{0.554} \\
-P0 raw metadata & \prov{0.562} & \prov{0.380} & \prov{0.589} \\
-P1 KG & \prov{0.620} & \prov{0.438} & \prov{0.636} \\
-P2 Wiki & \prov{0.629} & \prov{0.457} & \prov{0.648} \\
-Oracle (no user info) & \prov{0.674} & \prov{0.496} & \prov{0.681} \\
+Random (floor) & 0.256 & 0.140 & 0.351 \\
+Content-KNN & 0.377 & 0.256 & 0.454 \\
+MostPop & 0.427 & 0.271 & 0.482 \\
+LambdaRank P0 (raw metadata) & 0.527 & 0.355 & 0.559 \\
+LambdaRank P2 (Wiki) & 0.565 & 0.410 & 0.599 \\
+LambdaRank P1 (KG) & 0.566 & 0.427 & 0.603 \\
+Oracle, no user information & 0.638 & 0.461 & 0.652 \\
 \bottomrule
 \end{tabular}
-\caption{Rolling backtest, 9 windows, 153 competitions, 59,425 questions, mean of 3 seeds. Provisional: the frozen test window has not been run.}
-\label{tab:backtest}
+\caption{Frozen test window, 8{,}188 questions, 27 competitions.}
+\label{tab:test}
+\end{table}
+
+\paragraph{Rolling backtest.}
+A single window cannot separate methods, so we also evaluate ten half-year windows from 2021 to 2025 (168 competitions, 67{,}613 questions), training only on the past and purging training questions whose labels were not yet known; the tenth window is the test window above. One configuration is shared by all feature sets. Pooled NDCG@3 is 0.558 for raw metadata, 0.614 for the KG and 0.621 for the Wiki (MostPop 0.509, random 0.328, no-user oracle 0.670). Both structured representations beat raw metadata in all ten windows (Table~\ref{tab:pairs}); Wiki versus KG is not distinguishable.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Comparison & $\Delta$NDCG@3 & 95\% CI & Wins \\
+\midrule
+KG $-$ raw & $+0.056$ & [$+0.028$, $+0.089$] & 10/10 \\
+Wiki $-$ raw & $+0.063$ & [$+0.032$, $+0.094$] & 10/10 \\
+Wiki $-$ KG & $+0.007$ & [$-0.019$, $+0.030$] & 6/10 \\
+Raw $-$ MostPop & $+0.049$ & [$-0.006$, $+0.098$] & 7/10 \\
+KG $-$ MostPop & $+0.105$ & [$+0.063$, $+0.151$] & 10/10 \\
+Wiki $-$ MostPop & $+0.112$ & [$+0.068$, $+0.158$] & 10/10 \\
+\bottomrule
+\end{tabular}
+\caption{Rolling backtest, 10 windows, 168 competitions. CIs resample competitions.}
+\label{tab:pairs}
 \end{table}
 
 \paragraph{Single validation window.}
-On the 21-competition validation window the KG looked \emph{worse} than raw metadata (0.722 vs.\ 0.750, Wiki 0.759); the backtest shows this was window-specific. This is why we report competition-clustered intervals: resampling users on validation gives P0 $-$ MostPop = +0.094 [+0.086, +0.101], while resampling competitions gives [$-$0.037, +0.221].
-We also observed that high-cardinality competition-level columns (notably the metric name) let the ranker memorise per-competition popularity; dropping it raised every ranker. Purging training questions whose labels were unknown at the split date affects only 564 of 78{,}951 questions and moves validation NDCG@3 by at most 0.006.
+On the 21-competition validation window the KG looked \emph{worse} than raw metadata (0.722 vs.\ 0.750; Wiki 0.759), which the backtest shows was window-specific. We also observed that high-cardinality competition-level columns (notably the metric name) let the ranker memorise per-competition popularity; dropping it raised every ranker. Purging training questions whose labels were unknown at the split date affects only 564 of 78{,}951 questions and moves validation NDCG@3 by at most 0.006.
 
-\paragraph{LLM reranker (provisional, 300 validation questions).}
-Without a popularity cue, Qwen3-8B scores 0.300 (names), 0.333 (Wiki) and 0.352 (KG), close to random (0.314). Adding ``teams joined so far'' to every prompt raises them to 0.496, 0.454 and 0.442, still far below MostPop (0.662) and the trained ranker (0.758) on the same questions; richer text does not help. Generation took about 0.12--0.14\,s per prompt on one L40S with vLLM.
-\todo{Frozen prompt, 600 test questions, mean tokens and seconds per question, cost table.}
+\paragraph{LLM reranker.}
+Qwen3-8B (zero-shot, vLLM, temperature 0) was run on 600 frozen test questions $\times$ 3 prompt variants (Table~\ref{tab:llm}); the variants differ only in the candidate description and share the history and a ``teams joined so far'' cue (mean length gap 526 tokens, slightly above the target of $\pm500$). Without the cue the model is close to random on validation (0.300/0.333/0.352 for names/Wiki/KG). With it, it reaches 0.395 (names), 0.382 (Wiki) and 0.373 (KG), near Content-KNN and far below MostPop (0.491) and the trained rankers; richer text does not help. No answer failed to parse; 11--18\% left at least one candidate out, appended in MostPop order.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method (600 test questions) & NDCG@3 & HitRate@1 \\
+\midrule
+Random & 0.245 & 0.140 \\
+Content-KNN & 0.355 & 0.248 \\
+LLM, KG paths & 0.373 & 0.220 \\
+LLM, Wiki text & 0.382 & 0.233 \\
+LLM, names only & 0.395 & 0.247 \\
+MostPop & 0.491 & 0.325 \\
+LambdaRank P0 / P2 / P1 & 0.578 / 0.608 / 0.609 & 0.395 / 0.458 / 0.440 \\
+\bottomrule
+\end{tabular}
+\caption{LLM reranker versus baselines and rankers on the same 600 frozen test questions.}
+\label{tab:llm}
+\end{table}
 
 \subsection{Slices}
 \label{sec:slices}
-\todo{Table: NDCG@3 of P0 / P0+P2 / P0+P1 on (a) users with 3--5 vs.\ $>10$ past competitions, (b) candidates whose data type the user has never tried, (c) Playground vs.\ Featured+Research, (d) candidates from a host the user has never seen.}
+Table~\ref{tab:slices} gives the slices over the pooled backtest; the test window alone has the same signs but wide intervals. Structure helps most for users with little history ($+0.070$ vs.\ $+0.042$) and for Playground competitions, where popularity fails (MostPop 0.077). It does \emph{worse}, not better, when the user joins a data type they have never entered (KG $-0.078$, Wiki $-0.039$ relative to raw metadata): history-based structure says nothing about a new data type, while raw metadata still carries popularity. This contradicts our initial expectation.
+
+\begin{table*}[t]
+\centering\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrcccc@{}}
+\toprule
+Slice (joined candidate or user) & Questions & Comp. & Raw & KG $-$ raw & Wiki $-$ raw & MostPop \\
+\midrule
+Users with 3--5 past competitions & 22{,}567 & 165 & 0.544 & $+0.070$ [$+0.033$, $+0.113$] & $+0.072$ [$+0.036$, $+0.114$] & 0.492 \\
+Users with more than 10 & 28{,}300 & 167 & 0.573 & $+0.042$ [$+0.013$, $+0.070$] & $+0.053$ [$+0.026$, $+0.082$] & 0.531 \\
+Data type never tried by the user & 11{,}480 & 146 & 0.603 & $-0.078$ [$-0.114$, $-0.046$] & $-0.039$ [$-0.071$, $-0.008$] & 0.515 \\
+Featured + Research & 64{,}541 & 159 & 0.571 & $+0.046$ [$+0.019$, $+0.076$] & $+0.052$ [$+0.024$, $+0.082$] & 0.530 \\
+Playground & 3{,}072 & 38 & 0.276 & $+0.275$ [$+0.017$, $+0.459$] & $+0.292$ [$+0.005$, $+0.537$] & 0.077 \\
+Host never entered by the user & 50{,}864 & 167 & 0.569 & $+0.021$ [$-0.006$, $+0.054$] & $+0.033$ [$+0.004$, $+0.062$] & 0.536 \\
+\bottomrule
+\end{tabular}}
+\caption{NDCG@3 slices over the pooled backtest (10 windows). ``Raw'' is the raw-metadata ranker; differences are relative to it with 95\% CIs over competitions.}
+\label{tab:slices}
+\end{table*}
 
 \subsection{Cost}
 \label{sec:cost}
-\todo{Table: build time and tokens (Wiki pages, KG build), inference time and mean tokens/seconds per question for the three LLM variants, LightGBM train time, hardware.}
+Table~\ref{tab:cost} lists measured costs. The KG is cheap to build (seconds of CPU, hand-written mappings); the Wiki costs about 40 minutes of local GPU time once, and its marginal gain over the KG is not distinguishable. The LLM reranker is by far the most expensive per question: about 0.17\,s per prompt on a rented L40S (about 18 GPU-minutes for the whole project), an estimated 6--9\,s locally.
 
-%% ------------------------------------------------------------------------------------------------------------------
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.5\columnwidth}p{0.4\columnwidth}@{}}
+\toprule
+Item & Measured cost \\
+\midrule
+Wiki pages, 681 (Qwen3-8B, local GPU) & 39\,min; 1{,}063 in / 80 out tokens per page \\
+Wiki embeddings (CPU) & 7.5\,s \\
+KG edges + features (CPU) & about 17\,s \\
+LightGBM, one feature set, 3 seeds & about 15\,s \\
+LLM, 1{,}800 prompts (L40S, vLLM) & 298\,s + 91\,s load \\
+LLM prompt tokens, names/Wiki/KG & 596 / 1{,}122 / 1{,}026 \\
+\bottomrule
+\end{tabular}
+\caption{Costs (details in \texttt{results/cost\_table.md}).}
+\label{tab:cost}
+\end{table}
+
 \section{Analysis}
 \label{sec:analysis}
 \subsection{Wiki faithfulness}
@@ -348,7 +400,7 @@ To isolate ``where will the user do well'' from ``what will they join'', we pred
 
 \section{Conclusion}
 \label{sec:conclusion}
-\todo{Answer the research question with the final numbers, effect sizes and CIs, and the cost.}
+Structuring Meta Kaggle into a knowledge graph \emph{does} rank brand-new competitions better than raw metadata (+0.056 NDCG@3 over 168 competitions, all ten windows), but so does an LLM-written wiki, at similar accuracy and a much higher build cost, and the gain comes mainly from describing the new competition rather than from user-specific paths. Personalisation headroom is small (a no-user oracle reaches 0.670), skill is mostly general, a zero-shot 8B LLM adds nothing, and structure hurts for data types a user has never tried. On the frozen test window alone the direction is the same but 27 competitions are too few to be conclusive. We recommend evaluating cold-start recommenders over many items and with item-level uncertainty.
 
 \section*{Limitations}
 \label{sec:limitations}
