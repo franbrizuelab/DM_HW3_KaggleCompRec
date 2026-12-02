@@ -46,7 +46,7 @@ def t(ax, x, y, s, **kw):
 
 @fig("cold")
 def _():
-    T = E.cold_table(); order = ["no team yet", "1-99 teams", "100+ teams"]; f, ax = plt.subplots(figsize=(W, 1.95)); w = 0.2
+    T = E.cold_table(); order = ["no team yet", "1-99 teams", "100+ teams"]; f, ax = plt.subplots(figsize=(W, 1.62)); w = 0.2
     for j, (m, nm) in enumerate((("mostpop", "MostPop"), ("lambdarank_p0", "raw"), ("lambdarank_p1", "KG"), ("lambdarank_p2", "wiki"))):
         x = np.arange(3) + (j - 1.5) * w; v = [T.filter(pl.col("bucket") == b)[m][0] for b in order]
         ax.bar(x, v, width=w - 0.03, color=E.MCOL[m], edgecolor="white", linewidth=0.8, label=nm)
@@ -74,7 +74,7 @@ def _():
 def _():
     s = pl.read_csv(RES / "slices.csv").filter(pl.col("protocol") == "backtest, 10 windows")
     nm = {"hist_3_5": "3-5 past comps.", "hist_gt10": ">10 past comps.", "featured_research": "Featured+Research", "playground": "Playground", "novel_host": "new host", "novel_dtype": "new data type"}
-    order = ["hist_3_5", "hist_gt10", "featured_research", "playground", "novel_host", "novel_dtype"]; f, ax = plt.subplots(figsize=(W, 2.05))
+    order = ["hist_3_5", "hist_gt10", "featured_research", "playground", "novel_host", "novel_dtype"]; f, ax = plt.subplots(figsize=(W, 1.75))
     for i, k in enumerate(order[::-1]):
         r = s.filter(pl.col("slice") == k).row(0, named=True)
         for off, key, col in ((0.15, "P1-P0", C["P1"]), (-0.15, "P2-P0", C["P2"])):

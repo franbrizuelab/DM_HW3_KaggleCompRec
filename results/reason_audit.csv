@@ -1,0 +1,61 @@
+n,variant,reason,verdict
+1,names,No team participation and long time left may deter user from joining.,S
+2,names,"High number of teams joined, similar to past successful competitions.",P
+3,names,Similar to past successful competitions with moderate participation,U
+4,names,"No teams joined yet, but long time frame allows for thorough model development.",S
+5,names,Moderate team participation and similar duration to past successful competitions.,U
+6,names,Large number of teams indicates active interest and potential for competitive results,P
+7,names,"High participation and short time left, likely to finish top half",P
+8,names,High participation and long time left align with user's past competition engagement.,U
+9,names,NFL analytics aligns with past competition interests.,U
+10,names,High team count and long time left suggest competitive environment.,P
+11,names,"Stanford affiliation and long time, may attract skilled teams for challenging task.",P
+12,names,No team participation but long duration may attract user's interest.,P
+13,names,High participation and short time left for quick progress.,S
+14,names,High team count and similar duration match user's historical engagement,U
+15,names,Konwinski Prize prestige may attract user's interest despite moderate team count.,U
+16,names,Moderate team count and remaining time align with user's past competition engagement,U
+17,names,"No teams joined yet, low likelihood of user joining or finishing top half.",S
+18,names,"No teams joined yet, but time left allows for strategic entry.",S
+19,names,"Moderate participation and long time left, aligns with user's past competition engagement",U
+20,names,High number of teams but still time to improve.,S
+21,wiki,High team participation and image segmentation align with user's past competition interests.,U
+22,wiki,Short time left and domain aligns with user's interest in biomedical imaging and computer vision.,P
+23,wiki,Relevance to chemistry and polymer property prediction,S
+24,wiki,Commodity prediction aligns with user's finance background and past success,U
+25,wiki,Highly relevant to past competitions with no team participation and long time left.,U
+26,wiki,NLP and education domain align with user's text-based competition history.,U
+27,wiki,Finance and risk management align with user's prior financial competition experience,U
+28,wiki,High precision image segmentation aligns with past top-performing image tasks.,U
+29,wiki,Sports analytics and temporal data skills from past success.,P
+30,wiki,"High competition, strong domain match, and relevant metric for skilled participants.",U
+31,wiki,Highly relevant domain and moderate competition with good metric,U
+32,wiki,Finance domain aligns with past competition interests and diverse financial data,U
+33,wiki,Finance domain and risk management align with user's past success in predictive modeling.,U
+34,wiki,Chemical structure prediction aligns with past regression and tabular competition,P
+35,wiki,Text classification and NLP domain align with user's past competition success.,P
+36,wiki,Personality prediction matches user's tabular data and classification expertise.,S
+37,wiki,Finance domain aligns with user's top 95% finish in financial competition,U
+38,wiki,High participation and abstract reasoning aligns with user's past interests,U
+39,wiki,Finance and time series align with past commodity prediction and student performance tasks,P
+40,wiki,"Finance domain interest, moderate time left, similar to past competitions",U
+41,kg,"Featured, 640 teams joined, 94 days left",S
+42,kg,Strong tabular performance and same metric family.,U
+43,kg,Education and NLP tags match past competition themes.,S
+44,kg,"Time series, featured, no prior competition link",S
+45,kg,"Code golf metric, high team count, research focus",P
+46,kg,"Featured competition, tabular data, long time left",S
+47,kg,Top 83% in similar data type and metric.,S
+48,kg,High team count and featured challenge with reasoning focus.,S
+49,kg,"Past medicine and time series experience, high team participation",S
+50,kg,Strong time series performance with similar metrics and data types.,P
+51,kg,Tabular task aligns with past competitions and featured status,S
+52,kg,High competition interest and AI focus aligns with past competitions,S
+53,kg,Featured competition with high team participation and abstract reasoning focus.,S
+54,kg,Featured competition with moderate team participation.,S
+55,kg,"Top 1% in tabular tasks, same data type, featured competition.",S
+56,kg,Strong tabular performance with multiple top finishes in similar data types.,S
+57,kg,Time series challenge with no teams joined and short time left,S
+58,kg,"High tabular focus, strong text metric history, low competition",P
+59,kg,Similar time series performance with same data type.,S
+60,kg,Featured competition; 160 teams joined; text data type,S

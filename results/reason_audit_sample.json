@@ -1,0 +1,362 @@
+[
+ {
+  "variant": "names",
+  "pid": "1301277_2025-09-01|names",
+  "id": 9,
+  "reason": "No team participation and long time left may deter user from joining."
+ },
+ {
+  "variant": "names",
+  "pid": "13641953_2025-08-01|names",
+  "id": 2,
+  "reason": "High number of teams joined, similar to past successful competitions."
+ },
+ {
+  "variant": "names",
+  "pid": "2851157_2025-10-01|names",
+  "id": 8,
+  "reason": "Similar to past successful competitions with moderate participation"
+ },
+ {
+  "variant": "names",
+  "pid": "14984202_2025-12-01|names",
+  "id": 5,
+  "reason": "No teams joined yet, but long time frame allows for thorough model development."
+ },
+ {
+  "variant": "names",
+  "pid": "16804183_2025-07-01|names",
+  "id": 7,
+  "reason": "Moderate team participation and similar duration to past successful competitions."
+ },
+ {
+  "variant": "names",
+  "pid": "11441661_2025-07-01|names",
+  "id": 4,
+  "reason": "Large number of teams indicates active interest and potential for competitive results"
+ },
+ {
+  "variant": "names",
+  "pid": "17710460_2025-12-01|names",
+  "id": 9,
+  "reason": "High participation and short time left, likely to finish top half"
+ },
+ {
+  "variant": "names",
+  "pid": "28290_2025-07-01|names",
+  "id": 8,
+  "reason": "High participation and long time left align with user's past competition engagement."
+ },
+ {
+  "variant": "names",
+  "pid": "7956070_2025-10-01|names",
+  "id": 5,
+  "reason": "NFL analytics aligns with past competition interests."
+ },
+ {
+  "variant": "names",
+  "pid": "22566062_2025-12-01|names",
+  "id": 7,
+  "reason": "High team count and long time left suggest competitive environment."
+ },
+ {
+  "variant": "names",
+  "pid": "24418724_2025-07-01|names",
+  "id": 1,
+  "reason": "Stanford affiliation and long time, may attract skilled teams for challenging task."
+ },
+ {
+  "variant": "names",
+  "pid": "28053944_2025-11-01|names",
+  "id": 8,
+  "reason": "No team participation but long duration may attract user's interest."
+ },
+ {
+  "variant": "names",
+  "pid": "26177808_2025-08-01|names",
+  "id": 6,
+  "reason": "High participation and short time left for quick progress."
+ },
+ {
+  "variant": "names",
+  "pid": "5367218_2025-07-01|names",
+  "id": 7,
+  "reason": "High team count and similar duration match user's historical engagement"
+ },
+ {
+  "variant": "names",
+  "pid": "9678582_2025-07-01|names",
+  "id": 1,
+  "reason": "Konwinski Prize prestige may attract user's interest despite moderate team count."
+ },
+ {
+  "variant": "names",
+  "pid": "23475394_2025-11-01|names",
+  "id": 8,
+  "reason": "Moderate team count and remaining time align with user's past competition engagement"
+ },
+ {
+  "variant": "names",
+  "pid": "11472307_2025-11-01|names",
+  "id": 8,
+  "reason": "No teams joined yet, low likelihood of user joining or finishing top half."
+ },
+ {
+  "variant": "names",
+  "pid": "18775840_2025-07-01|names",
+  "id": 7,
+  "reason": "No teams joined yet, but time left allows for strategic entry."
+ },
+ {
+  "variant": "names",
+  "pid": "3047801_2025-09-01|names",
+  "id": 2,
+  "reason": "Moderate participation and long time left, aligns with user's past competition engagement"
+ },
+ {
+  "variant": "names",
+  "pid": "6896332_2025-07-01|names",
+  "id": 1,
+  "reason": "High number of teams but still time to improve."
+ },
+ {
+  "variant": "wiki",
+  "pid": "857764_2025-12-01|wiki",
+  "id": 5,
+  "reason": "High team participation and image segmentation align with user's past competition interests."
+ },
+ {
+  "variant": "wiki",
+  "pid": "12631629_2025-11-01|wiki",
+  "id": 7,
+  "reason": "Short time left and domain aligns with user's interest in biomedical imaging and computer vision."
+ },
+ {
+  "variant": "wiki",
+  "pid": "16126861_2025-07-01|wiki",
+  "id": 9,
+  "reason": "Relevance to chemistry and polymer property prediction"
+ },
+ {
+  "variant": "wiki",
+  "pid": "10008334_2025-12-01|wiki",
+  "id": 1,
+  "reason": "Commodity prediction aligns with user's finance background and past success"
+ },
+ {
+  "variant": "wiki",
+  "pid": "144698_2025-08-01|wiki",
+  "id": 4,
+  "reason": "Highly relevant to past competitions with no team participation and long time left."
+ },
+ {
+  "variant": "wiki",
+  "pid": "9406233_2025-08-01|wiki",
+  "id": 11,
+  "reason": "NLP and education domain align with user's text-based competition history."
+ },
+ {
+  "variant": "wiki",
+  "pid": "25529054_2025-12-01|wiki",
+  "id": 6,
+  "reason": "Finance and risk management align with user's prior financial competition experience"
+ },
+ {
+  "variant": "wiki",
+  "pid": "25726169_2025-12-01|wiki",
+  "id": 1,
+  "reason": "High precision image segmentation aligns with past top-performing image tasks."
+ },
+ {
+  "variant": "wiki",
+  "pid": "13034932_2025-12-01|wiki",
+  "id": 10,
+  "reason": "Sports analytics and temporal data skills from past success."
+ },
+ {
+  "variant": "wiki",
+  "pid": "24288285_2025-07-01|wiki",
+  "id": 3,
+  "reason": "High competition, strong domain match, and relevant metric for skilled participants."
+ },
+ {
+  "variant": "wiki",
+  "pid": "26115005_2025-12-01|wiki",
+  "id": 3,
+  "reason": "Highly relevant domain and moderate competition with good metric"
+ },
+ {
+  "variant": "wiki",
+  "pid": "16743540_2025-12-01|wiki",
+  "id": 9,
+  "reason": "Finance domain aligns with past competition interests and diverse financial data"
+ },
+ {
+  "variant": "wiki",
+  "pid": "4259735_2025-10-01|wiki",
+  "id": 1,
+  "reason": "Finance domain and risk management align with user's past success in predictive modeling."
+ },
+ {
+  "variant": "wiki",
+  "pid": "6765218_2025-07-01|wiki",
+  "id": 9,
+  "reason": "Chemical structure prediction aligns with past regression and tabular competition"
+ },
+ {
+  "variant": "wiki",
+  "pid": "2832287_2025-08-01|wiki",
+  "id": 8,
+  "reason": "Text classification and NLP domain align with user's past competition success."
+ },
+ {
+  "variant": "wiki",
+  "pid": "209919_2025-07-01|wiki",
+  "id": 10,
+  "reason": "Personality prediction matches user's tabular data and classification expertise."
+ },
+ {
+  "variant": "wiki",
+  "pid": "25376754_2025-12-01|wiki",
+  "id": 6,
+  "reason": "Finance domain aligns with user's top 95% finish in financial competition"
+ },
+ {
+  "variant": "wiki",
+  "pid": "27006908_2025-08-01|wiki",
+  "id": 1,
+  "reason": "High participation and abstract reasoning aligns with user's past interests"
+ },
+ {
+  "variant": "wiki",
+  "pid": "5004699_2025-09-01|wiki",
+  "id": 3,
+  "reason": "Finance and time series align with past commodity prediction and student performance tasks"
+ },
+ {
+  "variant": "wiki",
+  "pid": "17500770_2025-10-01|wiki",
+  "id": 3,
+  "reason": "Finance domain interest, moderate time left, similar to past competitions"
+ },
+ {
+  "variant": "kg",
+  "pid": "17944243_2025-08-01|kg",
+  "id": 3,
+  "reason": "Featured, 640 teams joined, 94 days left"
+ },
+ {
+  "variant": "kg",
+  "pid": "798933_2025-12-01|kg",
+  "id": 8,
+  "reason": "Strong tabular performance and same metric family."
+ },
+ {
+  "variant": "kg",
+  "pid": "8770878_2025-08-01|kg",
+  "id": 1,
+  "reason": "Education and NLP tags match past competition themes."
+ },
+ {
+  "variant": "kg",
+  "pid": "13355114_2025-12-01|kg",
+  "id": 7,
+  "reason": "Time series, featured, no prior competition link"
+ },
+ {
+  "variant": "kg",
+  "pid": "930179_2025-09-01|kg",
+  "id": 2,
+  "reason": "Code golf metric, high team count, research focus"
+ },
+ {
+  "variant": "kg",
+  "pid": "22379791_2025-12-01|kg",
+  "id": 1,
+  "reason": "Featured competition, tabular data, long time left"
+ },
+ {
+  "variant": "kg",
+  "pid": "14269291_2025-08-01|kg",
+  "id": 7,
+  "reason": "Top 83% in similar data type and metric."
+ },
+ {
+  "variant": "kg",
+  "pid": "15775186_2025-07-01|kg",
+  "id": 7,
+  "reason": "High team count and featured challenge with reasoning focus."
+ },
+ {
+  "variant": "kg",
+  "pid": "16743540_2025-12-01|kg",
+  "id": 2,
+  "reason": "Past medicine and time series experience, high team participation"
+ },
+ {
+  "variant": "kg",
+  "pid": "753183_2025-12-01|kg",
+  "id": 1,
+  "reason": "Strong time series performance with similar metrics and data types."
+ },
+ {
+  "variant": "kg",
+  "pid": "30528750_2025-12-01|kg",
+  "id": 4,
+  "reason": "Tabular task aligns with past competitions and featured status"
+ },
+ {
+  "variant": "kg",
+  "pid": "3269785_2025-08-01|kg",
+  "id": 5,
+  "reason": "High competition interest and AI focus aligns with past competitions"
+ },
+ {
+  "variant": "kg",
+  "pid": "20469498_2025-10-01|kg",
+  "id": 8,
+  "reason": "Featured competition with high team participation and abstract reasoning focus."
+ },
+ {
+  "variant": "kg",
+  "pid": "8197081_2025-07-01|kg",
+  "id": 9,
+  "reason": "Featured competition with moderate team participation."
+ },
+ {
+  "variant": "kg",
+  "pid": "857764_2025-12-01|kg",
+  "id": 1,
+  "reason": "Top 1% in tabular tasks, same data type, featured competition."
+ },
+ {
+  "variant": "kg",
+  "pid": "6624049_2025-07-01|kg",
+  "id": 3,
+  "reason": "Strong tabular performance with multiple top finishes in similar data types."
+ },
+ {
+  "variant": "kg",
+  "pid": "20178681_2025-12-01|kg",
+  "id": 9,
+  "reason": "Time series challenge with no teams joined and short time left"
+ },
+ {
+  "variant": "kg",
+  "pid": "3072872_2025-07-01|kg",
+  "id": 5,
+  "reason": "High tabular focus, strong text metric history, low competition"
+ },
+ {
+  "variant": "kg",
+  "pid": "12882702_2025-12-01|kg",
+  "id": 5,
+  "reason": "Similar time series performance with same data type."
+ },
+ {
+  "variant": "kg",
+  "pid": "11476553_2025-08-01|kg",
+  "id": 4,
+  "reason": "Featured competition; 160 teams joined; text data type"
+ }
+]

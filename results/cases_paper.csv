@@ -1,0 +1,5 @@
+case,matching_questions,of,history,answer,teams_before,n_cand,MostPop,raw,KG,wiki,LLM names,LLM wiki,LLM KG
+R1 helps (cold competition),270,8188,Predict Calorie Expenditure (top 78%); Predict Podcast Listening Time (top 79%); Binary Prediction with a Rainf (top 94%),Predict the Introverts from the Extrover,0,9,9,3,2,2,8,2,4
+R2 hurts (data type new to the user),17,8188,Make Data Count - Finding Data (running); ARC Prize 2025 (running); Binary Classification with a B (top 5%),Jigsaw - Agile Community Rules Classific,1179,7,2,2,4,3,,,
+"R3 differ (KG sees skill in the data type, wiki does not)",135,8188,NeurIPS - Ariel Data Challenge (running); Predicting Optimal Fertilizers (top 4%); Make Data Count - Finding Data (running),Predict the Introverts from the Extrover,0,5,5,3,2,5,,,
+R4 LLM misses what a ranker finds,80,8188,ARC Prize 2025 (running); Jigsaw - Agile Community Rules (top 12%); NeurIPS - Ariel Data Challenge (top 21%),CSIRO - Image2Biomass Prediction,430,9,3,2,2,2,6,5,4
