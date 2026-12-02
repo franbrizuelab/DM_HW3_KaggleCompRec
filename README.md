@@ -231,23 +231,6 @@ Structure helps most for users with little history (+0.070 vs +0.042) and for Pl
 | LLM test run (600 questions), slices, cost table, case studies, wiki faithfulness check | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Paper (8 pages, all results filled in; names, bibliography check and polish pending) | in progress | `▰▰▰▰▰▰▰▰▱▱` |
 
-```mermaid
-gantt
-    title Schedule to the deadline
-    dateFormat  YYYY-MM-DD
-    axisFormat  %b %d
-    section Done
-    Data, questions, baselines, three rankers, backtest, LLM validation runs :done, 2026-12-02, 1d
-    section Next
-    KG ablations, real-data leakage run, skill test    :done, 2026-12-02, 1d
-    Freeze settings and single test run                :done, 2026-12-02, 1d
-    Slices, cost, cases, faithfulness check            :done, 2026-12-02, 1d
-    section Paper
-    Names, bibliography check, polish, full draft      :active, 2026-12-03, 3d
-    Slides, rehearsal, buffer                          :2026-12-06, 4d
-    Deadline                                           :milestone, 2026-12-14, 0d
-```
-
 ## Repository layout
 
 ```text
