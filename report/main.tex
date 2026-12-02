@@ -384,7 +384,7 @@ LLM prompt tokens, names/Wiki/KG & 596 / 1{,}122 / 1{,}026 \\
 \label{sec:analysis}
 \subsection{Wiki faithfulness}
 \label{sec:faith}
-\todo{Sample 50 Wiki pages; count claims not supported by the input fields; same for the LLM's one-line reasons.}
+We sampled 50 pages (seed 0). An automatic check found the format correct on all 50, the metric line and its direction identical to the source on all 50, a data type from the allowed set on all 50, and no number in any page that is absent from its input. About 27\% of the content words in the Task, Domain and Suits lines do not occur in the input (5.0 per page), mostly generic vocabulary (``capable'', ``handle'', ``analytics'') rather than facts. We read the five highest-risk pages against their sources: two were fully supported, one made a plausible but unsupported inference (``overlapping and varied orientations of wheat heads''), and one was an error (Lux AI 2022 labelled ``Data: text''); a full manual audit of all 50 pages was not done, so we do not extrapolate an error rate. The Wiki's data type agrees with our independent rule-based KG mapping on 29 of 33 pages where both give a concrete type, and the Wiki gives a type for 49 of 50 pages against 33 for the KG rules. For the LLM reranker's 16{,}117 one-line reasons on the test sample, none cites a number absent from its prompt (2.5\%, 6.4\% and 36.4\% of reasons cite a number for names, Wiki and KG prompts); this does not verify that a number is attached to the right competition.
 
 \subsection{Cases}
 \label{sec:cases}

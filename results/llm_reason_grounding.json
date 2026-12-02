@@ -1,0 +1,23 @@
+{
+ "names": {
+  "reasons": 5357,
+  "with_num": 133,
+  "ungrounded_num": 0,
+  "mentions_other_comp": 0,
+  "parsed_q": 597
+ },
+ "wiki": {
+  "reasons": 5396,
+  "with_num": 345,
+  "ungrounded_num": 0,
+  "mentions_other_comp": 0,
+  "parsed_q": 600
+ },
+ "kg": {
+  "reasons": 5364,
+  "with_num": 1953,
+  "ungrounded_num": 0,
+  "mentions_other_comp": 0,
+  "parsed_q": 597
+ }
+}

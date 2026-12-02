@@ -1,0 +1,51 @@
+id,format_ok,dtype,dtype_allowed,metric_matches_source,direction,direction_expected,direction_ok,n_words,n_ungrounded,ungrounded,ungrounded_numbers,title
+3928,true,text,true,true,higher is better,higher is better,true,15,3,multiple processing skills,"",Greek Media Monitoring Multilabel Classification (WISE 2014)
+4406,true,image,true,true,lower is better,lower is better,true,20,9,data enhance models noisy predict processing readability restoration restore,"",Denoising Dirty Documents
+11838,true,image,true,true,higher is better,higher is better,true,16,1,recognize,"",Google Landmark Retrieval 2019
+29705,true,mixed,true,true,higher is better,higher is better,true,18,4,combine language natural processing,"",Wikipedia - Image/Caption Matching
+57891,true,tabular,true,true,lower is better,lower is better,true,27,3,frequency making temporal,"",Optiver - Trading at the Close
+5260,true,tabular,true,true,lower is better,lower is better,true,18,6,accuracy chain future handle retail series,"",Grupo Bimbo Inventory Demand
+40898,true,text,true,true,higher is better,higher is better,true,23,8,analysis decision environment handle making optimize simulated strategic,"",Lux AI 2022 - Beta
+33246,true,audio,true,true,higher is better,higher is better,true,18,5,capable classifying environmental identification signals,"",BirdCLEF 2022
+51753,true,image,true,true,higher is better,higher is better,true,16,5,detect geoscience segment series time,"",Google Research - Identify Contrails to Reduce Global Warmin
+3645,true,audio,true,true,higher is better,higher is better,true,19,6,analysis audio capable ecology models signal,"",Multi-label Bird Species Classification - NIPS 2013
+73231,true,text,true,true,higher is better,higher is better,true,24,5,correct interpret natural processing strong,"",AI Mathematical Olympiad - Progress Prize 1
+26082,true,tabular,true,true,lower is better,lower is better,true,22,6,analytics analyze factors numerical performance relevant,"",March Machine Learning Mania 2021 - NCAAW - Spread
+56537,true,tabular,true,true,higher is better,higher is better,true,20,3,complex predict techniques,"",LEAP - Atmospheric Physics using AI (ClimSim)
+19231,true,image,true,true,higher is better,higher is better,true,23,5,content detection handle high limited,"",Google Landmark Recognition 2020
+31779,true,text,true,true,higher is better,higher is better,true,20,6,capabilities classification expertise models segmentation strong,"",Feedback Prize - Evaluating Student Writing
+19233,true,image,true,true,higher is better,higher is better,true,14,1,tasks,"",Google Landmark Retrieval 2020
+14242,true,tabular,true,true,higher is better,higher is better,true,20,4,engineered finance handle possibly,"",IEEE-CIS Fraud Detection
+84896,true,tabular,true,true,lower is better,lower is better,true,16,5,emphasis finance handle minimization tasks,"",Regression with an Insurance Dataset
+2917,true,text,true,true,higher is better,higher is better,true,14,5,classify mining process recognition understand,"",CPROD1: Consumer PRODucts contest #1
+61446,true,image,true,true,higher is better,higher is better,true,22,8,anatomical capable generalizing handling medical qualities variations varying,"",SenNet + HOA - Hacking the Human Vasculature in 3D
+8078,true,image,true,true,higher is better,higher is better,true,15,4,analyze between distinguish forensics,"",IEEE's Signal Processing Society - Camera Model Identificati
+19989,true,image,true,true,higher is better,higher is better,true,29,14,capabilities capable computer diverse environmental especially handling object overlapping science strong those varied vision,"",Global Wheat Detection
+3362,true,image,true,true,higher is better,higher is better,true,10,4,classification models perform vision,"",Dogs vs. Cats
+14420,true,image,true,true,higher is better,higher is better,true,21,4,capable complex handling variability,"",Recursion Cellular Image Classification
+130469,true,tabular,true,true,lower is better,lower is better,true,17,4,analytics metrics models performance,"",March Machine Learning Mania 2026
+3477,true,text,true,true,lower is better,lower is better,true,18,6,analytics behavior collaborative filtering handle textual,"",RecSys2013: Yelp Business Rating Prediction
+5056,true,tabular,true,true,higher is better,higher is better,true,19,7,classification handle interaction label models multi perform,"",Expedia Hotel Recommendations
+6864,true,image,true,true,higher is better,higher is better,true,16,5,generate misclassified perturbations predict processing,"",NIPS 2017: Non-targeted Adversarial Attack
+147734,true,unknown,true,true,higher is better,higher is better,true,18,5,capable decision learning reinforcement strategic,"",Kaggriculture
+36363,true,image,true,true,lower is better,lower is better,true,17,3,localize medical techniques,"",RSNA 2022 Cervical Spine Fracture Detection
+4481,true,tabular,true,true,higher is better,higher is better,true,23,5,analytics handle personalized provide tasks,"",Coupon Purchase Prediction
+3377,true,image,true,true,lower is better,lower is better,true,22,6,analyze expertise learning machine models requiring,"",ICDAR2013 - Gender Prediction from Handwriting
+8310,true,tabular,true,true,lower is better,lower is better,true,16,4,analysis analytics sports statistical,"",Google Cloud & NCAA® ML Competition 2018-Men's
+91716,true,tabular,true,true,lower is better,lower is better,true,24,13,analytics capture especially fitness handle health linear regression relationships sensor tasks those tracking,"",Predict Calorie Expenditure
+2551,true,tabular,true,true,higher is better,higher is better,true,18,6,binary continuous handle outcomes probabilities tabular,"",Give Me Some Credit
+67356,true,tabular,true,true,higher is better,higher is better,true,22,3,biology perform structures,"",NeurIPS 2024 - Predict New Medicines with BELKA
+45533,true,time series,true,true,higher is better,higher is better,true,20,4,education handle sequential tasks,"",Predict Student Performance from Game Play
+59575,true,text,true,true,higher is better,higher is better,true,21,6,algorithms expertise explainability natural processing requiring,"",USPTO - Explainable AI for Patent Professionals
+2975,true,tabular,true,true,higher is better,higher is better,true,18,6,biology chemistry dimensional handle regression tasks,"",Merck Molecular Activity Challenge
+125223,true,tabular,true,true,higher is better,higher is better,true,20,6,across classes education focus handle imbalance,"",Predicting Student Health Risk
+6649,true,tabular,true,true,lower is better,lower is better,true,24,5,continuous handle related tabular trends,"",Zillow Prize: Zillow’s Home Value Prediction (Zestimate)
+10384,true,time series,true,true,lower is better,lower is better,true,16,3,handle models tasks,"",PLAsTiCC Astronomical Classification
+14239,true,tabular,true,true,higher is better,higher is better,true,12,6,handle limited models outcome preprocessing tasks,"",Instant Gratification
+3984,true,text,true,true,lower is better,lower is better,true,13,0,"","",Tradeshift Text Classification
+86524,true,text,true,true,higher is better,higher is better,true,15,1,prioritize,"",FIDE & Google Efficient Chess AI Challenge
+10014,true,tabular,true,false,"with agreement check and correlation check, higher is better",higher is better,false,26,9,capable complex detecting dimensional models occurred particle separation tabular,"",Flavours of Physics: Finding τ → μμμ (Kernels Only)
+8311,true,tabular,true,true,lower is better,lower is better,true,17,4,analysis analytics sports statistical,"",Google Cloud & NCAA® ML Competition 2018-Women's
+53482,true,text,true,true,lower is better,lower is better,true,16,2,terms understand,"",CommonLit - Evaluate Student Summaries
+3504,true,tabular,true,true,higher is better,higher is better,true,19,5,items personalization predict preferences recommendation,"",Personalize Expedia Hotel Searches - ICDM 2013
+28012,true,tabular,true,true,higher is better,higher is better,true,16,3,analysis environmental models,"",Tabular Playground Series - Dec 2021
