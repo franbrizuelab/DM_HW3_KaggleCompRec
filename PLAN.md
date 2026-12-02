@@ -37,9 +37,9 @@ Status: DONE / RUNNING / TODO. "Rate" = how fast it is progressing now (measured
 | 14 | KG diagnosis: feature-group ablations, within-question relative features, unknown-dtype check | TODO | 0% | ~45 min | 8,13 |
 | 15 | Direct skill test: predict finish percentile of joined (user, comp) pairs; P0 vs P1 vs P2 vs user-mean baseline | TODO | 0% | ~30 min | 8,12 |
 | 16 | Real-data leakage run + leak demo (rebuild val with cutoff s+30d) | TODO | 0% | ~25 min | 5 |
-| 17 | LLM track: `09_llm_rerank.py`, 3 prompt variants within +-500 tokens, tune on 100 val q, time 20 q, token/second logs | TODO | 0% | script ~60 min; val tune 100x3 prompts ~10 min | 8,9 |
+| 17 | LLM track: `09_llm_rerank.py`, 3 prompt variants within +-500 tokens, tune on 100 val q, time 20 q, token/second logs | TODO | 0% | script ~60 min; val tune 100x3 prompts ~35-60 min locally (corrected, see below) | 8,9 |
 | 18 | FREEZE all settings (writes a frozen config + git tag) | TODO | - | 15 min | 11-17 |
-| 19 | Test run, once: all baselines, LambdaRank P0/P1/P2 (3 seeds), LLM 600 q x 3 variants | TODO | 0% | LightGBM minutes; LLM 1,800 prompts ~45-75 min (4 parallel); run overnight | 18 |
+| 19 | Test run, once: all baselines, LambdaRank P0/P1/P2 (3 seeds), LLM 600 q x 3 variants | TODO | 0% | LightGBM minutes; LLM 1,800 prompts ~3-4.5 h locally (corrected from 45-75 min; derived from the measured Wiki throughput of 3.5 s per 1,063-in/80-out page with 4 parallel, scaled to ~1,500 in/~200 out); run overnight | 18 |
 | 20 | Bootstrap CIs, slices (4), cost table, SHAP/importance, cases (help/hurt/differ) | TODO | 0% | ~2-3 h my time | 19 |
 | 21 | Wiki faithfulness check (50 pages) + LLM-reason faithfulness | TODO | 0% | ~40 min | 9,19 |
 | 22 | Paper: fill all TODOs, verify bibliography, polish, slides | TODO | 0% | ~1.5-2 days incl. slides | 20,21 |
@@ -55,8 +55,8 @@ Core experiment packages (1-9, 11-21): 9 done of 20 -> 45% by count, ~35% by rem
 | 18:40-19:15 | Embeddings, P2 features, P2 LambdaRank on val | 12 |
 | 19:15-20:30 | Rolling backtest + KG diagnosis (CPU) | 13, 14 |
 | 20:30-21:00 | Real-data leakage run + leak demo | 16 |
-| 21:00-22:15 | LLM script, tune on 100 val q, time 20 q | 17 |
-| 22:15-22:45 | **Freeze** settings, tag the repo | 18 |
+| 21:00-22:45 | LLM script, tune on 100 val q (35-60 min locally), time 20 q | 17 |
+| 22:45-23:15 | **Freeze** settings, tag the repo | 18 |
 | overnight | **Test run** (LambdaRank + LLM sample) | 19 |
 | Dec 3 09:00-14:00 | Metrics, CIs, slices, cost table, finish-percentile test, SHAP | 15, 20 |
 | Dec 3 14:00-18:00 | Cases, faithfulness check | 20, 21 |
@@ -74,3 +74,11 @@ Slip risks, in order of likelihood: (a) KG diagnosis open-ended -> time-box at 4
 - Keep NDCG@3 as the main metric (median candidates 8-9 < 10, spec rule).
 - Rolling backtest is an addition to, not a replacement for, the spec's single frozen test window.
 - If KG stays <= P0 after diagnosis: report it as a finding (spec risk table), supported by slices and the finish-percentile test.
+
+## Correction (18:40): local LLM throughput
+
+My earlier 45-75 min for 1,800 test prompts was optimistic. The Wiki run measured 3.5 s per page effective (1,063 prompt + 80 output
+tokens, 4 parallel, CPU contention). Reranking prompts are ~1,500 in / ~200 out, so ~6-9 s effective each: 1,800 prompts = 3-4.5 h
+(the spec's own estimate was 2.5-5 h). Still fits overnight. Prompt tuning on 300 prompts costs 35-60 min locally. A rented GPU would cut
+only that and a full-test run; see the rental analysis in the session notes. Avatar stack: started only by `web/run_web.sh` / `./start.sh`
+(supervisor.py respawns its children); no boot service, cron or autostart entry exists.
