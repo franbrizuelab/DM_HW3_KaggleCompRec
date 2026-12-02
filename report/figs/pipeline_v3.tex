@@ -1,0 +1,68 @@
+% Pipeline diagram v3 (candidate, not used in main.tex yet). Reference: docs/pipeline_reference.md.
+% Box = stage or artefact; coloured chip = one of the three representations; arrow = data flow, strictly horizontal or vertical.
+\definecolor{cRaw}{HTML}{00B894}\definecolor{cKG}{HTML}{257DE0}\definecolor{cWiki}{HTML}{F47230}\definecolor{cLLM}{HTML}{6A4CE2}\definecolor{cGB}{HTML}{3D4A5C}
+\definecolor{fRaw}{HTML}{D6F4EC}\definecolor{fKG}{HTML}{D9E8FB}\definecolor{fWiki}{HTML}{FDE3D4}\definecolor{fLLM}{HTML}{E4DFFA}\definecolor{fGB}{HTML}{E3E7ED}
+\definecolor{cInk}{HTML}{191919}\definecolor{cGrey}{HTML}{6B6B6B}\definecolor{fGrey}{HTML}{EDEDED}\definecolor{fLane}{HTML}{F8F8F8}\definecolor{cLane}{HTML}{C9C9C9}
+\def\chip#1#2#3#4#5{\chiph{#1}{#2}{#3}{#4}{5.4mm}{#5}}
+\def\chiph#1#2#3#4#5#6{\node[draw=#1, fill=#2, rounded corners=2pt, line width=0.7pt, minimum width=#4, minimum height=#5, inner sep=1pt, align=center, font=\sffamily\scriptsize, text=cInk] at (#3) {#6};}
+\begin{tikzpicture}[
+  font=\sffamily\small, >=Stealth, x=1cm, y=1cm, align=center,
+  box/.style={draw, rounded corners=3pt, line width=0.8pt, inner xsep=5pt, inner ysep=4pt, text=cInk},
+  neutral/.style={box, draw=cGrey, fill=fGrey},
+  white/.style={box, draw=cGrey, fill=white},
+  gb/.style={box, draw=cGB, fill=fGB}, llm/.style={box, draw=cLLM, fill=fLLM},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=1pt, draw=cGrey},
+  bus/.style={line width=1pt, draw=cGrey},
+  lane/.style={draw=cLane, line width=0.6pt, rounded corners=4pt, fill=fLane},
+  tag/.style={font=\sffamily\small\bfseries, text=cGrey},
+  ttl/.style={font=\sffamily\small\bfseries, text=cInk}]
+  % ---- bands (time) --------------------------------------------------------------------------------------------
+  \begin{scope}[on background layer]
+    \path[lane] (-0.3,-4.55) rectangle (9.6,6.45);
+    \path[lane] (10.0,-4.55) rectangle (27.4,6.45);
+  \end{scope}
+  \node[tag] at (4.65,6.1) {BUILT IN ADVANCE {\sffamily\mdseries\scriptsize\,once per snapshot date $s$}};
+  \node[tag] at (18.7,6.1) {AT EACH RECOMMENDATION {\sffamily\mdseries\scriptsize\,per user $u$ and date $s$}};
+  % ---- source and views, stacked ---------------------------------------------------------------------------------
+  \node[neutral, minimum width=3.4cm, minimum height=13mm] at (1.7,2.3) {\textbf{Meta Kaggle}\\[-1pt]{\scriptsize 7 tables}};
+  \node[neutral, minimum width=3.4cm, minimum height=16mm] at (1.7,0) {\textbf{\ttfamily asof($s$)} views\\[-1pt]{\scriptsize rows dated before $s$}\\[-2pt]{\scriptsize unfinished ranks hidden}};
+  \draw[arr] (1.7,1.65) -- (1.7,0.8);
+  \begin{scope}[xshift=-2.8cm]
+  % ---- the three representations ---------------------------------------------------------------------------------
+  \node[white, minimum width=4.4cm, minimum height=47mm] at (9.3,0) {};
+  \node[ttl] at (9.3,1.95) {Three representations};
+  \chiph{cRaw}{fRaw}{9.3,0.85}{3.9cm}{9mm}{\textbf{P0 \,Raw metadata}\\[-2pt]8 item columns}
+  \chiph{cKG}{fKG}{9.3,-0.3}{3.9cm}{9mm}{\textbf{P1 \,Knowledge graph}\\[-2pt]dated edges, paths}
+  \chiph{cWiki}{fWiki}{9.3,-1.45}{3.9cm}{9mm}{\textbf{P2 \,LLM wiki}\\[-2pt]681 pages by Qwen3-8B}
+  \draw[arr] (6.2,0) -- (7.1,0);
+  \node[neutral, minimum width=5.8cm, minimum height=12mm] at (8.0,4.6) {\textbf{Train split}: 79k past questions\\[-1pt]{\scriptsize snapshots 2019--2024, grades 0--3}};
+  % ---- bus from the representations to the two model inputs (orthogonal) ------------------------------------------
+  \draw[bus] (11.5,0) -- (12.0,0); \draw[bus] (12.0,-2.65) -- (12.0,2.65);
+  \draw[arr] (12.0,2.65) -- (13.6,2.65); \draw[arr] (12.0,-2.65) -- (13.6,-2.65);
+  % ---- at each recommendation ----------------------------------------------------------------------------------
+  \node[neutral, minimum width=4.6cm, minimum height=13mm] at (16.4,0) {\textbf{Question}: user $u$, date $s$\\[-1pt]{\scriptsize $N$ open candidates (3--11, median 9)}};
+  \draw[arr] (16.4,0.65) -- (16.4,1.25); \draw[arr] (16.4,-0.65) -- (16.4,-1.25);
+  % numeric input
+  \node[white, minimum width=5.6cm, minimum height=28mm] at (16.4,2.65) {};
+  \node[ttl] at (16.4,3.55) {Numeric features\\[-2pt]{\scriptsize\mdseries one row per (user, candidate)}};
+  \chiph{cRaw}{fRaw}{16.4,2.82}{5.0cm}{4.6mm}{P0: the 8 item columns}
+  \chiph{cKG}{fKG}{16.4,2.27}{5.0cm}{4.6mm}{P1: P0 + 34 KG features}
+  \chiph{cWiki}{fWiki}{16.4,1.72}{5.0cm}{4.6mm}{P2: P0 + wiki similarity}
+  % text input
+  \node[white, minimum width=5.6cm, minimum height=28mm] at (16.4,-2.65) {};
+  \node[ttl] at (16.4,-1.75) {Text prompt\\[-2pt]{\scriptsize\mdseries last 8 competitions + shuffled candidates}};
+  \chiph{cRaw}{fRaw}{16.4,-2.48}{5.0cm}{4.6mm}{P0: titles only}
+  \chiph{cKG}{fKG}{16.4,-3.03}{5.0cm}{4.6mm}{P1: KG line + paths (300 chars)}
+  \chiph{cWiki}{fWiki}{16.4,-3.58}{5.0cm}{4.6mm}{P2: wiki text (300 chars)}
+  % models and outputs
+  \node[gb, minimum width=3.8cm, minimum height=20mm] at (22.1,2.65) {\textbf{LightGBM LambdaRank}\\[-1pt]{\scriptsize \emph{trained}, 3 seeds}\\[-2pt]{\scriptsize all 8,188 test questions}};
+  \node[llm, minimum width=3.8cm, minimum height=20mm] at (22.1,-2.65) {\textbf{Qwen3-8B, zero-shot}\\[-1pt]{\scriptsize \emph{no training}, temperature 0}\\[-2pt]{\scriptsize 600 test questions}};
+  \node[neutral, minimum width=3.6cm, minimum height=14mm] at (26.55,2.65) {\textbf{Top-3 ranking}\\[-1pt]{\scriptsize sorted by score}};
+  \node[neutral, minimum width=3.6cm, minimum height=14mm] at (26.55,-2.65) {\textbf{Top-3 + reasons}\\[-1pt]{\scriptsize omitted ones: MostPop order}};
+  \draw[arr] (19.2,2.65) -- (20.2,2.65);   \draw[arr] (24.0,2.65) -- (24.75,2.65);
+  \draw[arr] (19.2,-2.65) -- (20.2,-2.65); \draw[arr] (24.0,-2.65) -- (24.75,-2.65);
+  % training feeds the ranker only
+  \draw[bus] (10.9,4.6) -- (22.1,4.6); \draw[arr] (22.1,4.6) -- (22.1,3.65);
+  \node[font=\sffamily\scriptsize, text=cGrey, fill=fLane, inner sep=1.5pt] at (16.4,4.6) {fits the ranker (once)};
+  \end{scope}
+\end{tikzpicture}

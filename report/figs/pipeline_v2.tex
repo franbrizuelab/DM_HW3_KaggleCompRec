@@ -1,0 +1,53 @@
+% Pipeline diagram, candidate v2 (NOT used in main.tex yet). Roles: grey = data/state, green/blue/orange = the three
+% representations P0/P1/P2, slate = ranker, violet = LLM. Sans-serif everywhere; monospace only for identifiers.
+\definecolor{cRaw}{HTML}{00B894}\definecolor{cKG}{HTML}{257DE0}\definecolor{cWiki}{HTML}{F47230}\definecolor{cLLM}{HTML}{6A4CE2}\definecolor{cGB}{HTML}{3D4A5C}
+\definecolor{fRaw}{HTML}{D6F4EC}\definecolor{fKG}{HTML}{D9E8FB}\definecolor{fWiki}{HTML}{FDE3D4}\definecolor{fLLM}{HTML}{E4DFFA}\definecolor{fGB}{HTML}{E3E7ED}
+\definecolor{cInk}{HTML}{191919}\definecolor{cGrey}{HTML}{6B6B6B}\definecolor{fGrey}{HTML}{EDEDED}\definecolor{fLane}{HTML}{F8F8F8}\definecolor{cLane}{HTML}{C9C9C9}
+\begin{tikzpicture}[
+  font=\sffamily\small, >=Stealth, x=1cm, y=1cm,
+  box/.style={draw, rounded corners=3pt, line width=0.8pt, align=center, inner xsep=6pt, inner ysep=4pt, minimum height=11mm, text=cInk},
+  neutral/.style={box, draw=cGrey, fill=fGrey},
+  raw/.style={box, draw=cRaw, fill=fRaw},  kg/.style={box, draw=cKG, fill=fKG},
+  wiki/.style={box, draw=cWiki, fill=fWiki}, llm/.style={box, draw=cLLM, fill=fLLM}, gb/.style={box, draw=cGB, fill=fGB},
+  pill/.style={draw, rounded corners=2pt, line width=0.7pt, minimum height=5.2mm, inner xsep=5pt, inner ysep=2pt, font=\sffamily\scriptsize, text=cInk},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=1pt, draw=cGrey},
+  bus/.style={line width=1pt, draw=cGrey},
+  lane/.style={draw=cLane, line width=0.6pt, rounded corners=4pt, fill=fLane},
+  tag/.style={anchor=north west, font=\sffamily\small\bfseries, text=cGrey, inner sep=3pt},
+  sub/.style={font=\sffamily\scriptsize, text=cGrey}]
+  % lanes (background, light and solid)
+  \begin{scope}[on background layer]
+    \path[lane] (-0.3,1.95) rectangle (20.1,5.75);
+    \path[lane] (-0.3,-3.5) rectangle (20.1,1.4);
+  \end{scope}
+  \node[tag] at (-0.25,5.72) {BUILT IN ADVANCE \textnormal{\scriptsize\,three representations (P0, P1, P2) of the same Meta Kaggle data}};
+  \node[tag] at (-0.25,1.37) {AT EACH RECOMMENDATION \textnormal{\scriptsize\,per user $u$ and snapshot date $s$}};
+  % lane A
+  \node[neutral, minimum width=2.4cm] (mk) at (1.4,3.35) {\textbf{Meta Kaggle}\\[-1pt]{\scriptsize 7 tables}};
+  \node[neutral, minimum width=3.8cm] (as) at (4.9,3.35) {\textbf{\ttfamily asof($s$)} views\\[-1pt]{\scriptsize only rows dated before $s$}};
+  \node[raw,  minimum width=3.4cm] (p0) at (9.0,3.35)  {\textbf{P0 \,Raw metadata}\\[-1pt]{\scriptsize flat columns}};
+  \node[kg,   minimum width=3.4cm] (p1) at (12.9,3.35) {\textbf{P1 \,Knowledge graph}\\[-1pt]{\scriptsize dated edges, paths, skill}};
+  \node[wiki, minimum width=3.4cm] (p2) at (16.8,3.35) {\textbf{P2 \,LLM wiki}\\[-1pt]{\scriptsize 681 pages + embeddings}};
+  \draw[arr] (mk) -- (as);
+  \draw[bus] (as.north) -- ++(0,0.62) coordinate (b0) -- (9.0,4.63) -- (16.8,4.63);
+  \draw[arr] (9.0,4.63) -- (p0.north); \draw[arr] (12.9,4.63) -- (p1.north); \draw[arr] (16.8,4.63) -- (p2.north);
+  \node[sub, anchor=south west] at (5.1,4.68) {one view per snapshot $s$};
+  % lane B
+  \node[neutral, minimum width=3.2cm] (u) at (1.6,0) {\textbf{User $u$, date $s$}\\[-1pt]{\scriptsize + $N$ open candidates (median 9)}};
+  \node[box, draw=cGrey, fill=white, minimum width=12.6cm, minimum height=14mm] (bi) at (12.9,0) {};
+  \node[font=\sffamily\small\bfseries, text=cInk, anchor=north west] at ([xshift=2.5mm,yshift=-1.5mm]bi.north west) {Build the input for each (user, candidate)};
+  \node[pill, draw=cRaw, fill=fRaw, minimum width=3.0cm] at (9.0,-0.33) {P0 columns};
+  \node[pill, draw=cKG,  fill=fKG,  minimum width=3.0cm] at (12.9,-0.33) {P1 KG paths + skill};
+  \node[pill, draw=cWiki,fill=fWiki,minimum width=3.0cm] at (16.8,-0.33) {P2 wiki text + similarity};
+  \draw[arr] (u) -- (bi.west);
+  \draw[arr] (p0.south) -- (9.0,0.7); \draw[arr] (p1.south) -- (12.9,0.7); \draw[arr] (p2.south) -- (16.8,0.7);
+  % models and outputs (two separate runs, one representation each)
+  \node[gb,  minimum width=4.0cm] (gbm) at (6.9,-2.55) {\textbf{LightGBM LambdaRank}\\[-1pt]{\scriptsize \emph{trained} on past questions}};
+  \node[neutral, minimum width=2.4cm] (o1) at (10.9,-2.55) {\textbf{Top-3 ranking}};
+  \node[llm, minimum width=3.9cm] (ll) at (14.6,-2.55) {\textbf{Qwen3-8B, zero-shot}\\[-1pt]{\scriptsize no training; 600 questions}};
+  \node[neutral, minimum width=2.7cm] (o2) at (18.6,-2.55) {\textbf{Top-3 + reasons}\\[-1pt]{\scriptsize one sentence each}};
+  \draw[arr] (6.9,-0.7) -- (gbm.north); \draw[arr] (14.6,-0.7) -- (ll.north);
+  \draw[arr] (gbm) -- (o1); \draw[arr] (ll) -- (o2);
+  \node[sub, anchor=east] at (6.7,-1.0) {numeric features $\to$ scores};
+  \node[sub, anchor=west] at (14.8,-1.0) {text prompt $\to$ ranked ids (separate run)};
+\end{tikzpicture}

@@ -123,9 +123,9 @@ Data: time series | Metric: CMI\_2025, higher is better | Domain: health
 \label{sec:method}
 \begin{figure*}[t]
 \centering
-\resizebox{0.97\textwidth}{!}{%
-\input{figs/pipeline.tex}}
-\caption{Pipeline. Colours mark the three representations (raw metadata, KG, wiki). Built in advance: tables, \texttt{asof} views, KG edges, wiki pages. At each recommendation: build the input for every (user, candidate) from \texttt{asof}($s$), then rank with LightGBM or prompt the LLM (LLM ids are mapped back to competitions; omitted candidates are appended in MostPop order). Only the representation changes between runs.}
+\resizebox{\textwidth}{!}{%
+\input{figs/pipeline_v3.tex}}
+\caption{Pipeline. Colours mark the three representations (P0 raw metadata, P1 knowledge graph, P2 LLM wiki); each run uses one of them. Built in advance: the \texttt{asof}($s$) views, the representations and the ranker training. At each recommendation: build the numeric or text input for every (user, candidate) and rank with LightGBM or prompt the LLM (ids are mapped back to competitions; candidates it omits are appended in MostPop order).}
 \label{fig:pipeline}
 \end{figure*}
 \textbf{Retrieval.} The query is the user's history before $s$ plus the open candidates; per candidate we use the P0 columns, the KG paths and skill features, or the similarity of its wiki page to the user's past pages.
@@ -229,7 +229,7 @@ Table~\ref{tab:cost} compares costs: the KG is the cheapest to build and a ranke
 4 & Jigsaw (top 12\%); Ariel Data (top 21\%) & CSIRO Image2Biomass (430 teams) & 3 & \textbf{2} & \textbf{2} & \textbf{2} & 6 / 5 / 4 & R4 \\
 \bottomrule
 \end{tabular}
-\caption{Cases on the test window: rank of the answer (lower is better; 5--10 candidates). Chosen by rule (R1: no team yet and raw $\ge3$, KG and wiki $\le2$; R2: new data type, KG $\ge4$, raw $\le2$; R3: KG $\le2$, wiki $\ge3$, skilled in the data type; R4: all LLM variants $\ge4$, raw $\le2$); the third-quartile case by rank gap among 270, 17, 135 and 80 matching questions.}
+\caption{Cases on the test window: rank of the answer (lower is better; 3--11 candidates, median 9). Chosen by rule (R1: no team yet and raw $\ge3$, KG and wiki $\le2$; R2: new data type, KG $\ge4$, raw $\le2$; R3: KG $\le2$, wiki $\ge3$, skilled in the data type; R4: all LLM variants $\ge4$, raw $\le2$); the third-quartile case by rank gap among 270, 17, 135 and 80 matching questions.}
 \label{tab:cases}
 \end{table*}
 Table~\ref{tab:cases} shows one case per reason, picked by stated rules, not by success. In \#1 the answer has no team yet: MostPop ranks it last and raw metadata 3rd, while KG and wiki describe it and rank it 2nd (R1). In \#2 the answer is a text competition new to the user; the KG's history paths favour other data types (4th) while raw metadata ranks it 2nd (R2). In \#3 the user's top 4\% in a tabular competition is a KG path that lifts the answer to 2nd, while wiki similarity leaves it 5th (R3). In \#4 raw, KG and wiki rank the answer 2nd but the LLM 4th--6th (R4). \textbf{Pattern:} errors come from using history where it is uninformative (new data type) and from lacking a popularity signal (LLM); \textbf{first fix:} fall back to a popularity or velocity score when the data type is new to the user.

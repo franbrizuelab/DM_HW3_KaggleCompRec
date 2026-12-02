@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1124.0 456.0" width="1124.0" height="456.0" font-family="Latin Modern Sans, DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6B6B6B"/></marker></defs>
+<rect width="1124.0" height="456.0" fill="white"/>
+<rect id="band-built-in-advance" x="8.0" y="8.0" width="396.0" height="440.0" rx="6" fill="#F8F8F8" stroke="#C9C9C9" stroke-width="1"/>
+<rect id="band-at-each-recommendation" x="420.0" y="8.0" width="696.0" height="440.0" rx="6" fill="#F8F8F8" stroke="#C9C9C9" stroke-width="1"/>
+<text xml:space="preserve" x="206.0" y="22.0" font-size="12" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#6B6B6B">BUILT IN ADVANCE</tspan><tspan font-weight="normal" font-style="normal" fill="#6B6B6B" font-size="9.5">  once per snapshot date </tspan><tspan font-weight="normal" font-style="italic" fill="#6B6B6B" font-size="9.5">s</tspan></text>
+<text xml:space="preserve" x="768.0" y="22.0" font-size="12" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#6B6B6B">AT EACH RECOMMENDATION</tspan><tspan font-weight="normal" font-style="normal" fill="#6B6B6B" font-size="9.5">  per user </tspan><tspan font-weight="normal" font-style="italic" fill="#6B6B6B" font-size="9.5">u</tspan><tspan font-weight="normal" font-style="normal" fill="#6B6B6B" font-size="9.5"> and date </tspan><tspan font-weight="normal" font-style="italic" fill="#6B6B6B" font-size="9.5">s</tspan></text>
+<g id="meta-kaggle">
+<rect id="meta-kaggle-rect" x="20.0" y="148.0" width="136.0" height="52.0" rx="5" fill="#EDEDED" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="88.0" y="167.2" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Meta Kaggle</tspan></text>
+<text xml:space="preserve" x="88.0" y="182.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">7 tables</tspan></text>
+</g>
+<g id="asof-views">
+<rect id="asof-views-rect" x="20.0" y="234.0" width="136.0" height="64.0" rx="5" fill="#EDEDED" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="88.0" y="250.0" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919" font-family="DejaVu Sans Mono, monospace">asof(</tspan><tspan font-weight="bold" font-style="italic" fill="#191919">s</tspan><tspan font-weight="bold" font-style="normal" fill="#191919" font-family="DejaVu Sans Mono, monospace">)</tspan><tspan font-weight="normal" font-style="normal" fill="#191919"> views</tspan></text>
+<text xml:space="preserve" x="88.0" y="266.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">rows dated before </tspan><tspan font-weight="normal" font-style="italic" fill="#191919">s</tspan></text>
+<text xml:space="preserve" x="88.0" y="280.4" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">unfinished ranks hidden</tspan></text>
+</g>
+<path id="arrow-mk-asof" d="M 88.0 200.0 L 88.0 234.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<g id="representations">
+<rect id="representations-rect" x="192.0" y="172.0" width="176.0" height="188.0" rx="5" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="280.0" y="188.0" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Three representations</tspan></text>
+</g>
+<g id="rep-p0">
+<rect id="rep-p0-rect" x="202.0" y="214.0" width="156.0" height="36.0" rx="5" fill="#D6F4EC" stroke="#00B894" stroke-width="1.2"/>
+<text xml:space="preserve" x="280.0" y="225.2" font-size="10" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">P0  Raw metadata</tspan></text>
+<text xml:space="preserve" x="280.0" y="238.8" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">8 item columns</tspan></text>
+</g>
+<g id="rep-p1">
+<rect id="rep-p1-rect" x="202.0" y="260.0" width="156.0" height="36.0" rx="5" fill="#D9E8FB" stroke="#257DE0" stroke-width="1.2"/>
+<text xml:space="preserve" x="280.0" y="271.2" font-size="10" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">P1  Knowledge graph</tspan></text>
+<text xml:space="preserve" x="280.0" y="284.8" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">dated edges, paths</tspan></text>
+</g>
+<g id="rep-p2">
+<rect id="rep-p2-rect" x="202.0" y="306.0" width="156.0" height="36.0" rx="5" fill="#FDE3D4" stroke="#F47230" stroke-width="1.2"/>
+<text xml:space="preserve" x="280.0" y="317.2" font-size="10" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">P2  LLM wiki</tspan></text>
+<text xml:space="preserve" x="280.0" y="330.8" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">681 pages by Qwen3-8B</tspan></text>
+</g>
+<path id="arrow-asof-representations" d="M 156.0 266.0 L 192.0 266.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<g id="train-split">
+<rect id="train-split-rect" x="112.0" y="58.0" width="232.0" height="48.0" rx="5" fill="#EDEDED" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="228.0" y="75.2" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Train split</tspan><tspan font-weight="normal" font-style="normal" fill="#191919">: 79k past questions</tspan></text>
+<text xml:space="preserve" x="228.0" y="90.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">snapshots 2019–2024, grades 0–3</tspan></text>
+</g>
+<path id="bus-trunk" d="M 368.0 266.0 L 388.0 266.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter"/>
+<path id="bus-rail" d="M 388.0 372.0 L 388.0 160.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter"/>
+<path id="arrow-to-numeric" d="M 388.0 160.0 L 452.0 160.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<path id="arrow-to-text" d="M 388.0 372.0 L 452.0 372.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<g id="question">
+<rect id="question-rect" x="472.0" y="240.0" width="184.0" height="52.0" rx="5" fill="#EDEDED" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="259.2" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Question</tspan><tspan font-weight="normal" font-style="normal" fill="#191919">: user </tspan><tspan font-weight="normal" font-style="italic" fill="#191919">u</tspan><tspan font-weight="normal" font-style="normal" fill="#191919">, date </tspan><tspan font-weight="normal" font-style="italic" fill="#191919">s</tspan></text>
+<text xml:space="preserve" x="564.0" y="274.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="italic" fill="#191919">N</tspan><tspan font-weight="normal" font-style="normal" fill="#191919"> open candidates (3–11, median 9)</tspan></text>
+</g>
+<path id="arrow-q-numeric" d="M 564.0 240.0 L 564.0 216.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<path id="arrow-q-text" d="M 564.0 292.0 L 564.0 316.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<g id="numeric-features">
+<rect id="numeric-features-rect" x="452.0" y="104.0" width="224.0" height="112.0" rx="5" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="116.0" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Numeric features</tspan></text>
+<text xml:space="preserve" x="564.0" y="132.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">one row per (user, candidate)</tspan></text>
+</g>
+<g id="nf-p0">
+<rect id="nf-p0-rect" x="464.0" y="144.0" width="200.0" height="18.4" rx="5" fill="#D6F4EC" stroke="#00B894" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="153.2" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">P0: the 8 item columns</tspan></text>
+</g>
+<g id="nf-p1">
+<rect id="nf-p1-rect" x="464.0" y="166.0" width="200.0" height="18.4" rx="5" fill="#D9E8FB" stroke="#257DE0" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="175.2" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">P1: P0 + 34 KG features</tspan></text>
+</g>
+<g id="nf-p2">
+<rect id="nf-p2-rect" x="464.0" y="188.0" width="200.0" height="18.4" rx="5" fill="#FDE3D4" stroke="#F47230" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="197.2" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">P2: P0 + wiki similarity</tspan></text>
+</g>
+<g id="text-prompt">
+<rect id="text-prompt-rect" x="452.0" y="316.0" width="224.0" height="112.0" rx="5" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="328.0" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Text prompt</tspan></text>
+<text xml:space="preserve" x="564.0" y="344.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">last 8 competitions + shuffled candidates</tspan></text>
+</g>
+<g id="tp-p0">
+<rect id="tp-p0-rect" x="464.0" y="356.0" width="200.0" height="18.4" rx="5" fill="#D6F4EC" stroke="#00B894" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="365.2" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">P0: titles only</tspan></text>
+</g>
+<g id="tp-p1">
+<rect id="tp-p1-rect" x="464.0" y="378.0" width="200.0" height="18.4" rx="5" fill="#D9E8FB" stroke="#257DE0" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="387.2" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">P1: KG line + paths (300 chars)</tspan></text>
+</g>
+<g id="tp-p2">
+<rect id="tp-p2-rect" x="464.0" y="400.0" width="200.0" height="18.4" rx="5" fill="#FDE3D4" stroke="#F47230" stroke-width="1.2"/>
+<text xml:space="preserve" x="564.0" y="409.2" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">P2: wiki text (300 chars)</tspan></text>
+</g>
+<g id="lightgbm">
+<rect id="lightgbm-rect" x="716.0" y="120.0" width="152.0" height="80.0" rx="5" fill="#E3E7ED" stroke="#3D4A5C" stroke-width="1.2"/>
+<text xml:space="preserve" x="792.0" y="142.0" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">LightGBM LambdaRank</tspan></text>
+<text xml:space="preserve" x="792.0" y="160.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="italic" fill="#191919">trained</tspan><tspan font-weight="normal" font-style="normal" fill="#191919">, 3 seeds</tspan></text>
+<text xml:space="preserve" x="792.0" y="174.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">all 8,188 test questions</tspan></text>
+</g>
+<g id="qwen">
+<rect id="qwen-rect" x="716.0" y="332.0" width="152.0" height="80.0" rx="5" fill="#E4DFFA" stroke="#6A4CE2" stroke-width="1.2"/>
+<text xml:space="preserve" x="792.0" y="354.0" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Qwen3-8B, zero-shot</tspan></text>
+<text xml:space="preserve" x="792.0" y="372.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="italic" fill="#191919">no training</tspan><tspan font-weight="normal" font-style="normal" fill="#191919">, temperature 0</tspan></text>
+<text xml:space="preserve" x="792.0" y="386.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">600 test questions</tspan></text>
+</g>
+<g id="top3-ranking">
+<rect id="top3-ranking-rect" x="898.0" y="132.0" width="144.0" height="56.0" rx="5" fill="#EDEDED" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="970.0" y="153.2" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Top-3 ranking</tspan></text>
+<text xml:space="preserve" x="970.0" y="168.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">sorted by score</tspan></text>
+</g>
+<g id="top3-reasons">
+<rect id="top3-reasons-rect" x="898.0" y="344.0" width="144.0" height="56.0" rx="5" fill="#EDEDED" stroke="#6B6B6B" stroke-width="1.2"/>
+<text xml:space="preserve" x="970.0" y="365.2" font-size="11.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="bold" font-style="normal" fill="#191919">Top-3 + reasons</tspan></text>
+<text xml:space="preserve" x="970.0" y="380.0" font-size="9.5" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#191919">omitted ones: MostPop order</tspan></text>
+</g>
+<path id="arrow-input-model-2.65" d="M 676.0 160.0 L 716.0 160.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<path id="arrow-model-output-2.65" d="M 868.0 160.0 L 898.0 160.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<path id="arrow-input-model--2.65" d="M 676.0 372.0 L 716.0 372.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<path id="arrow-model-output--2.65" d="M 868.0 372.0 L 898.0 372.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<path id="train-line" d="M 344.0 82.0 L 792.0 82.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter"/>
+<path id="train-arrow" d="M 792.0 82.0 L 792.0 120.0" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linejoin="miter" marker-end="url(#ah)"/>
+<rect x="518.0" y="76.4" width="92.0" height="11.2" fill="#F8F8F8"/>
+<text xml:space="preserve" x="564.0" y="82.0" font-size="9" text-anchor="middle" dominant-baseline="central"><tspan font-weight="normal" font-style="normal" fill="#6B6B6B">fits the ranker (once)</tspan></text>
+</svg>
