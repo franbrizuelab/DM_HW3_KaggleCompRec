@@ -213,7 +213,15 @@ C102335: time series, CMI\_2025 (other), Featured.\\
 \hspace*{1em}Path: 3 of your past competitions are tagged 'time series analysis'
 \end{quote}
 Note that the user's three most recent competitions contribute no finish percentile: they had not ended before $s$, so their ranks are masked.
-\todo{Add the P1 triples and the P2 Wiki page for the same candidate once the Wiki is generated.}
+The Wiki (P2) page for the same candidate, written once by Qwen3-8B from launch-time fields only:
+\begin{quote}\scriptsize\ttfamily\raggedright
+\# C102335: CMI -- Detect Behavior with Sensor Data\\
+Task: Predict whether a gesture is body-focused repetitive behavior (BFRB-like) or non-BFRB-like from sensor data\\
+Data: time series | Metric: CMI\_2025, higher is better\\
+Domain: health, time series analysis\\
+Suits: Models that can process and classify multi-sensor time series data for behavior detection
+\end{quote}
+The static KG triples (for example \textsf{(C102335, data\_type, time series)}, \textsf{(C102335, has\_tag, health)}) are in \texttt{data/kg/edges.parquet}.
 
 %% ------------------------------------------------------------------------------------------------------------------
 \section{Models and Pipeline}
@@ -257,7 +265,7 @@ RTX 2080 Ti (11\,GB, Turing, no bfloat16), 6-core CPU, 31\,GB RAM. vLLM's newer 
 \textbf{MostPop at $s$} ranks by teams joined before $s$.
 \textbf{Content-KNN} scores the highest TF-IDF cosine between the candidate's tags, metric and title and any past competition of the user (IDF fitted on competitions launched before $s$).
 
-\textbf{Skipped:} BPR-MF, LightGCN, ItemKNN on item IDs, SASRec and GRU4Rec learn per-item vectors from past interactions, and every test competition has none, so their scores would be noise. LLM fine-tuning is impractical on 11\,GB without bfloat16 in the available time. Deep two-tower models need far more users than gradient boosting does on features of this size. KGAT/KGIN are an optional stretch. \todo{State whether the one-run LightGCN demonstration was done.}
+\textbf{Skipped:} BPR-MF, LightGCN, ItemKNN on item IDs, SASRec and GRU4Rec learn per-item vectors from past interactions, and every test competition has none, so their scores would be noise. LLM fine-tuning is impractical on 11\,GB without bfloat16 in the available time. Deep two-tower models need far more users than gradient boosting does on features of this size. KGAT/KGIN are an optional stretch. We did not run the optional one-run LightGCN demonstration.
 
 %% ------------------------------------------------------------------------------------------------------------------
 \section{Results}
@@ -388,7 +396,10 @@ We sampled 50 pages (seed 0). An automatic check found the format correct on all
 
 \subsection{Cases}
 \label{sec:cases}
-\todo{Cases where the KG helps, hurts, and where P1/P2 differ, with the user's history and the top-3 lists.}
+Three cases from the frozen test window (users anonymised; full lists in \texttt{results/cases.md}).
+\textbf{KG helps.} User A joined CMI -- Detect Behavior with Sensor Data. Raw metadata ranked three other competitions first (NDCG@3 0.00); the KG ranked it first (1.00) because a past teammate had already joined it, a social path raw metadata cannot express. The Wiki also found it.
+\textbf{KG hurts.} User B joined a text-classification competition (Jigsaw). The KG's top picks rested on shallow ``same metric family'' paths from unrelated data types (an audio competition and a tabular one) and missed it (0.00), while raw metadata and the Wiki ranked it first (1.00). This is the novel-data-type failure of Section~\ref{sec:slices} in a single case: the user's history is evidence about familiar types only.
+\textbf{KG and Wiki differ.} User C, with a strong tabular history (top 3\%, top 19\%, top 28\% finishes), joined a tabular competition. The KG ranked it first (1.00) through ``same data type'' paths with those finishes; the Wiki, which compares page text, ranked it outside the top three (0.00).
 
 \subsection{Ablations}
 \label{sec:ablate}
