@@ -22,3 +22,7 @@ report/*.synctex.gz
 # secrets: never commit credentials
 kaggle.json
 *.env
+.modal.toml
+.vast_api_key
+*.pem
+id_*
