@@ -64,7 +64,15 @@ def contentknn_scores(q: pl.DataFrame) -> pl.DataFrame:
     return pl.concat(parts)
 
 
-METHODS = {"random": random_scores, "mostpop": mostpop_scores, "contentknn": contentknn_scores}
+def oracle_pop_scores(q: pl.DataFrame) -> pl.DataFrame:
+    """REFERENCE ONLY (uses the labels): rank by the true number of joins per (snapshot, competition). No user information.
+    It is the ceiling of any non-personalised ranker; never report it as a method."""
+    cnt = q.filter(pl.col("grade") > 0).group_by("snapshot", "CompetitionId").len().rename({"len": "score"})
+    return (q.join(cnt, on=["snapshot", "CompetitionId"], how="left")
+            .with_columns(pl.col("score").fill_null(0).cast(pl.Float64)).select("qid", "CompetitionId", "score"))
+
+
+METHODS = {"random": random_scores, "mostpop": mostpop_scores, "contentknn": contentknn_scores, "oracle_pop": oracle_pop_scores}
 
 if __name__ == "__main__":
     splits = sys.argv[1:] or ["val"]
