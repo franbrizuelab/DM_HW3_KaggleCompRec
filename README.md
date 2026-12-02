@@ -3,7 +3,7 @@
 **Knowledge graph vs. LLM wiki vs. raw metadata for cold-start competition recommendation**
 NYCU Data Mining, HW3 · **Group 13** · work in progress · deadline 2026-12-14
 
-> **Status (2026-12-02): all experiments are finished, including the single frozen test run (settings tagged `frozen-2026-12-02` before it). What remains is writing: member names, a bibliography check, polishing and slides.**
+> **Status (2026-12-02): all experiments are finished, including the single frozen test run (settings tagged `frozen-2026-12-02` before it). What remains is writing: a bibliography check, the ethics statement, polishing and slides.**
 > [Plan and timeline](PLAN.md) · [Paper draft source](report/main.tex) · spec: course handout (not in this repo)
 
 ## TL;DR
@@ -271,6 +271,7 @@ echo 2026-12-02 > data/raw/DOWNLOAD_DATE.txt
 .venv/bin/python src/09_llm_prompts.py val 300 --pop --name _pop        # then: modal run modal_runner/llm_batch.py --inp data/llm/val_300_pop.jsonl --out results/llm/val_300_pop_out.jsonl
 .venv/bin/python src/make_figures.py                                       # README figures
 env -u KCR_DATA .venv/bin/python -m pytest tests                           # leakage tests on synthetic data
+(cd report && xelatex main && bibtex main && xelatex main && xelatex main)   # the paper (XeLaTeX: the author names use a CJK font)
 ```
 
 The wiki pages come from a local Ollama server (`qwen3:8b`, temperature 0, thinking off): `python src/05_wiki.py`.
@@ -295,4 +296,4 @@ The wiki pages come from a local Ollama server (`qwen3:8b`, temperature 0, think
 
 ## Data and credits
 
-Meta Kaggle © Kaggle, Apache 2.0. User IDs are Kaggle's pseudonymous numeric IDs; no individual is analysed. Team: **Group 13** (member names to be added).
+Meta Kaggle © Kaggle, Apache 2.0. User IDs are Kaggle's pseudonymous numeric IDs; no individual is analysed. Team: **Group 13**: 李尚哲, 呂丞頤, 黃駿甯, 吳美真, 孫傅康, 傅維雨, 張凱華, 李玠廷.

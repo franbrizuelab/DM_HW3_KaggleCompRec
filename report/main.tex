@@ -1,11 +1,14 @@
 \documentclass[11pt]{article}
-\usepackage[review]{acl}
+\usepackage[final]{acl}
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
 \usepackage{inconsolata}
+\usepackage{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK TC}
+\newcommand{\zh}[1]{{\cjkfont #1}}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -20,9 +23,9 @@
 Knowledge Graph vs.\ LLM Wiki vs.\ Raw Metadata for Cold-Start Competition Recommendation}
 
 \author{Group 13 \\
-  \todo{Team member names} \\
   NYCU Data Mining, HW3 \\
-  \texttt{\todo{emails}}}
+  \zh{李尚哲}, \zh{呂丞頤}, \zh{黃駿甯}, \zh{吳美真}, \\
+  \zh{孫傅康}, \zh{傅維雨}, \zh{張凱華}, \zh{李玠廷}}
 
 \begin{document}
 \maketitle
