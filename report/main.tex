@@ -196,7 +196,7 @@ The graph reaches the models in two ways: as \emph{features} (path counts user$\
 
 \subsection{P2: LLM Wiki (baseline)}
 \label{sec:wiki}
-A local LLM (Qwen3-8B via Ollama, temperature 0, thinking off) writes one Markdown page per competition from the same launch-time fields, plus the overview and data description. Forum posts are excluded because each page is built once and later posts would leak into earlier snapshots. The prompt forbids outside knowledge but cannot guarantee it; we check faithfulness on 50 sampled pages (\S\ref{sec:faith}).
+A local LLM (Qwen3-8B \citep{yang2025qwen3} via Ollama, temperature 0, thinking off) writes one Markdown page per competition from the same launch-time fields, plus the overview and data description. Forum posts are excluded because each page is built once and later posts would leak into earlier snapshots. The prompt forbids outside knowledge but cannot guarantee it; we check faithfulness on 50 sampled pages (\S\ref{sec:faith}).
 For the ranker, each page is embedded with a sentence-embedding model \citep{reimers2019sbert}; features are the maximum and mean cosine similarity to the user's past competition pages. For the LLM, the page text is the candidate description.
 Building the 681 pages took 39 minutes on a local GPU (about 1{,}063 prompt and 80 output tokens per page, no failures).
 
@@ -252,11 +252,10 @@ The static KG triples (for example \textsf{(C102335, data\_type, time series)}, 
 One group per question, label = grade, \texttt{objective=lambdarank}, label gain $2^g-1$ (matches the NDCG gain), early stopping on validation NDCG@3, three seeds. The main comparison changes only the feature set: P0 (no processing), P0+P2 (Wiki), P0+P1 (KG).
 
 \paragraph{LLM reranker.}
-Qwen3-8B (4-bit, Ollama), temperature 0, thinking off, on a fixed sample of 600 test questions with three prompt variants (names only, Wiki text, KG paths), each capped to within about $\pm500$ tokens. Missing candidates are appended in MostPop order and the rate is reported.
-The prompt template (history, candidates, task, JSON format) and its popularity cue were fixed on validation questions before the test run; ids may be given as the \# number or as the competition id, and the parser accepts both.
+Qwen3-8B in bf16, served with vLLM \citep{kwon2023vllm} on one rented L40S GPU, temperature 0, thinking mode off, on a fixed sample of 600 test questions (stratified by snapshot, seed 0) with three prompt variants (names only, Wiki text, KG paths) whose per-candidate text is capped. Missing candidates are appended in MostPop order and the rate is reported. The prompt template (history, candidates, task, JSON format) and its popularity cue were fixed on validation questions before the test run; ids may be given as the \# number or as the competition id, and the parser accepts both.
 
 \paragraph{Hardware.}
-RTX 2080 Ti (11\,GB, Turing, no bfloat16), 6-core CPU, 31\,GB RAM. vLLM's newer engine needs compute capability 8.0, so we use Ollama; the NVIDIA driver (535) is older than the CUDA build requires, so Ollama runs on Vulkan, about 65 tokens/s for Qwen3-8B.
+Local: RTX 2080 Ti (11\,GB, Turing, no bfloat16), 6-core CPU, 31\,GB RAM. vLLM's newer engine needs compute capability 8.0, so the Wiki pages were generated locally with Ollama (the NVIDIA driver 535 is older than the CUDA build requires, so it runs on Vulkan, about 65 tokens/s for Qwen3-8B). The LLM reranker and the KG ablations ran on rented Modal containers (an L40S for vLLM, CPU containers for the ablations); the same model and prompts are used for all three variants.
 
 %% ------------------------------------------------------------------------------------------------------------------
 \section{Baselines and Models We Skipped}
