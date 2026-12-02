@@ -1,10 +1,21 @@
 # Which Kaggle competition should you enter next?
 
 **Knowledge graph vs. LLM wiki vs. raw metadata for cold-start competition recommendation**
-NYCU Data Mining, HW3 · work in progress · deadline 2026-12-14
+NYCU Data Mining, HW3 · **Group 13** · work in progress · deadline 2026-12-14
 
-> **Status (2026-12-02): about 45% of the experiments are done. Everything below marked _provisional_ is validation-only; the frozen test set has not been run yet.**
+> **Status (2026-12-02): about half of the experiments are done. Everything below marked _provisional_ is validation-only; the frozen test set has not been run yet.**
 > [Plan and timeline](PLAN.md) · [Paper draft source](report/main.tex) · spec: course handout (not in this repo)
+
+## TL;DR
+
+| | |
+|---|---|
+| **Goal** | Tell an experienced Kaggler which open Kaggle competition to enter next: one they will actually join and finish well in (top half of the leaderboard, ideally the top 10%). |
+| **Input** | The user's past competitions (results, teammates) plus what is known when a new competition launches: title, metric, tags, host, reward. A new competition has no results or participants yet. |
+| **Output** | A ranked shortlist of the currently open competitions (we score the top 3). The LLM version adds a one-line reason for each pick. |
+| **Methods** | Describe each competition three ways: a plain table (**raw metadata**), a **knowledge graph** linking competitions, metrics, data types, hosts and users, or a **wiki page** written by a local LLM. Feed each to the same ranker (LightGBM) and to an LLM reranker (Qwen3-8B), and compare with simple baselines (random, most popular, content similarity). A strict time split means no model ever sees the future. |
+| **Expectations** | The knowledge graph should help most for users with little history and for unfamiliar data types, at some build cost. Honest caveat: popularity already predicts most joins, so the gain may be small or absent. Either answer is reported with confidence intervals. |
+| **So far** | _Provisional, validation only._ The raw-metadata ranker scores 0.750 NDCG@3 against 0.656 for "most popular"; the first knowledge-graph version is behind it at 0.722. |
 
 ## The question
 
@@ -126,17 +137,17 @@ Single validation window, tuned on an 8-configuration grid (same grid for every 
 
 | Step | State | |
 |---|---|---|
-| Environment, data download, cleaning, frozen question files | done | `▰▰▰▰▰▰▰▰▰▰` 100% |
-| Leakage-safe `asof` views + tests (mutation-checked) | done on synthetic data; real-data run pending | `▰▰▰▰▰▰▰▰▱▱` 80% |
-| Baselines (random, MostPop, Content-KNN), evaluator | done | `▰▰▰▰▰▰▰▰▰▰` 100% |
-| P0 raw-metadata ranker | done | `▰▰▰▰▰▰▰▰▰▰` 100% |
-| P1 KG: build + first ranker | built; diagnosis pending | `▰▰▰▰▰▰▱▱▱▱` 60% |
-| P2 wiki: 681 pages with Qwen3-8B (40 min, 0 errors) | pages done; embeddings + ranker pending | `▰▰▰▰▰▰▱▱▱▱` 60% |
-| Evaluator upgrades (competition-clustered CIs, oracle, per-snapshot) | next | `▱▱▱▱▱▱▱▱▱▱` 0% |
-| Rolling-origin backtest (~150 competitions instead of 27) | planned | `▱▱▱▱▱▱▱▱▱▱` 0% |
-| LLM reranker track | planned | `▱▱▱▱▱▱▱▱▱▱` 0% |
-| Frozen single test run, slices, cost table, cases | planned | `▱▱▱▱▱▱▱▱▱▱` 0% |
-| Paper (skeleton compiled, numbers to fill in) | in progress | `▰▰▰▰▱▱▱▱▱▱` 45% |
+| Environment, data download, cleaning, frozen question files | done | `▰▰▰▰▰▰▰▰▰▰` |
+| Leakage-safe `asof` views + tests (mutation-checked) | done on synthetic data; real-data run pending | `▰▰▰▰▰▰▰▰▱▱` |
+| Baselines (random, MostPop, Content-KNN), evaluator | done | `▰▰▰▰▰▰▰▰▰▰` |
+| P0 raw-metadata ranker | done | `▰▰▰▰▰▰▰▰▰▰` |
+| P1 KG: build + first ranker | built; diagnosis pending | `▰▰▰▰▰▰▱▱▱▱` |
+| P2 wiki: 681 pages with Qwen3-8B (40 min, 0 errors) | pages done; embeddings + ranker pending | `▰▰▰▰▰▰▱▱▱▱` |
+| Evaluator upgrades (competition-clustered CIs, oracle, per-snapshot) | next | `▱▱▱▱▱▱▱▱▱▱` |
+| Rolling-origin backtest (~150 competitions instead of 27) | planned | `▱▱▱▱▱▱▱▱▱▱` |
+| LLM reranker track | planned | `▱▱▱▱▱▱▱▱▱▱` |
+| Frozen single test run, slices, cost table, cases | planned | `▱▱▱▱▱▱▱▱▱▱` |
+| Paper (skeleton compiled, numbers to fill in) | in progress | `▰▰▰▰▱▱▱▱▱▱` |
 
 ```mermaid
 gantt
@@ -210,4 +221,4 @@ The wiki pages come from a local Ollama server (`qwen3:8b`, temperature 0, think
 
 ## Data and credits
 
-Meta Kaggle © Kaggle, Apache 2.0. User IDs are Kaggle's pseudonymous numeric IDs; no individual is analysed. Team: _to be added_.
+Meta Kaggle © Kaggle, Apache 2.0. User IDs are Kaggle's pseudonymous numeric IDs; no individual is analysed. Team: **Group 13** (member names to be added).
