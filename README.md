@@ -185,6 +185,27 @@ A question belongs to a slice by its joined candidate or by the user. NDCG@3 ove
 
 Structure helps most for users with little history (+0.070 vs +0.042) and for Playground, where popularity fails (MostPop 0.077). **It does worse, not better, when the user is trying a data type they have never entered**: the KG and wiki features lean on the user's history, which says nothing about a new data type, while raw metadata still carries popularity. This contradicts our initial expectation and is reported as such.
 
+### Complementary methods (post-freeze, exploratory)
+
+Four lightweight additions, all built through `asof(s)` and evaluated on the 9 pre-freeze windows (3 seeds, fixed config, competition-clustered CIs); the frozen test window is reported separately in the CSVs because these were added after the freeze.
+
+**Methods:** Join-velocity popularity (TrendPop), Co-join ItemKNN, Hybrid ranker (P3 = raw metadata + velocity + ItemKNN), Attribute-transition Markov.
+
+| Method | Pooled NDCG@3 | vs raw metadata (95% CI over competitions) |
+|---|---|---|
+| Everything: raw + KG + wiki + velocity + ItemKNN + Markov | **0.641** | +0.079 [+0.046, +0.116] |
+| Wiki (P2) / KG (P1) | 0.629 / 0.620 | +0.066 / +0.058 |
+| **Hybrid P3 (raw + velocity + ItemKNN)** | **0.613** | **+0.050 [+0.008, +0.099]** |
+| P3 + attribute Markov | 0.608 | +0.046 |
+| raw + ItemKNN / raw + Markov / raw + velocity | 0.597 / 0.594 / 0.583 | +0.035 / +0.032 / +0.021 (CIs include 0) |
+| **TrendPop** (no training: joins in the last 7 days) | **0.577** | +0.015 (CI includes 0) |
+| Raw metadata (P0) | 0.562 | |
+| ItemKNN alone (cosine) | 0.543 | −0.020 |
+
+<img src="docs/figures/extra/res_ext_methods.svg" alt="Left: pooled NDCG@3 of all methods. Right: NDCG@3 by how many teams the joined competition already had; knowledge graph and wiki win for competitions with no team yet, velocity plus ItemKNN wins for established ones." width="900">
+
+**What it shows.** The methods are complementary. For the 80% of questions whose joined competition already has 100+ teams, a training-free "joins in the last 7 days" rule (0.674) already matches the KG and wiki rankers (0.678) and beats the raw-metadata ranker (0.635); velocity + ItemKNN reaches 0.689 and the full stack 0.710. For competitions with no team yet (11% of questions), interaction signals are blind (TrendPop 0.067, P3 0.245) and content wins: KG and wiki reach about 0.40, the attribute-transition Markov 0.336, against 0.176 for raw metadata. On the frozen test window (41.6% cold candidates) velocity and ItemKNN add nothing (P3 0.524 vs P0 0.525) while KG and wiki still win, as this predicts. Full tables: `results/ext_methods_*.csv`, `results/ext_by_cold_bucket.csv`.
+
 ### What we have learned so far
 
 1. **The task is mostly "which competition is hot this month."** In every validation snapshot the top two competitions receive 46-96% of all joins:

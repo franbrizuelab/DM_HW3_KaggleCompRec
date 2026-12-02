@@ -411,6 +411,32 @@ def _():
     print("measured seconds/question:", {k: f"{v:.2e}" for k, v in {**t, **{'predict_' + k: v for k, v in pred.items()}}.items()})
 
 
+
+@fig("res_ext_methods")
+def _():
+    t = pl.read_csv(RES / "ext_methods_pre_freeze_9.csv"); b = pl.read_csv(RES / "ext_by_cold_bucket.csv")
+    LW = "#f2a600"   # lightweight interaction-based family
+    fam = {"P0": C["P0"], "P1": C["P1"], "P2": C["P2"], "PALL": INK, "P3": LW, "P3+M": LW, "P0+K": LW, "P0+M": LW, "P0+V": LW, "TrendPop7": LW, "TrendPop14": LW, "ItemKNN_cos": LW, "ItemKNN_cooc": LW}
+    nm = {"P0": "raw metadata (P0)", "P1": "knowledge graph (P1)", "P2": "LLM wiki (P2)", "PALL": "everything (PALL)", "P3": "raw + velocity + ItemKNN (P3)", "P3+M": "P3 + attribute Markov", "P0+K": "raw + ItemKNN", "P0+M": "raw + attribute Markov", "P0+V": "raw + join velocity", "TrendPop7": "TrendPop (joins in last 7 days)", "TrendPop14": "TrendPop (last 14 days)", "ItemKNN_cos": "ItemKNN cosine (standalone)", "ItemKNN_cooc": "ItemKNN co-occurrence"}
+    t = t.filter(pl.col("config").is_in(list(nm))).sort("NDCG@3")
+    f, (a1, a2) = plt.subplots(1, 2, figsize=(10.2, 4.3), gridspec_kw={"width_ratios": [1.25, 1]})
+    for i, r in enumerate(t.to_dicts()):
+        c = fam[r["config"]]; lo, hi = (r["vsP0_lo"], r["vsP0_hi"]) if r["vsP0"] is not None else (None, None)
+        a1.plot(r["NDCG@3"], i, "o", ms=8, color=c, mec="white", mew=1.4, zorder=3); lab(a1, r["NDCG@3"] + 0.004, i, f"{r['NDCG@3']:.3f}", va="center", color=INK, fontsize=8)
+    a1.set_yticks(range(t.height), [nm[c] for c in t["config"]]); a1.set_xlim(0.50, 0.67); a1.set_xlabel("pooled NDCG@3, 9 pre-freeze windows (3 seeds)"); a1.grid(axis="y", visible=True); a1.set_title("all methods", fontsize=9.5)
+    a1.plot([], [], "o", color=LW, label="lightweight interaction-based"); a1.plot([], [], "o", color=C["P1"], label="KG / wiki / raw metadata ranker"); a1.legend(loc="lower right")
+    show = ["P0", "P1", "P2", "P3", "P0+M", "TrendPop7", "PALL"]; cols = ["1_no team yet", "2_1-99 teams", "3_100+ teams"]; lab_c = ["no team yet\n(7,419 q)", "1-99 teams\n(5,710 q)", "100+ teams\n(54,484 q)"]
+    short = {"P0": "raw metadata", "P1": "KG", "P2": "wiki", "P3": "velocity + ItemKNN", "P0+M": "raw + Markov", "TrendPop7": "TrendPop", "PALL": "everything"}
+    ys = {}
+    for c in show:
+        y = [b.filter(pl.col("config") == c)[k][0] for k in cols]; ys[c] = y
+        a2.plot(range(3), y, color=fam[c], lw=2, marker="o", ms=7, mec="white", mew=1.2, zorder=3)
+    for c, yy in zip(show, spread([ys[c][2] for c in show], 0.026)):
+        lab(a2, 2.1, yy, short[c], va="center", fontsize=8, color=INK2)
+    a2.set_xticks(range(3), lab_c); a2.set_xlim(-0.2, 3.4); a2.set_ylabel("NDCG@3"); a2.set_title("by how many teams the joined competition already had", fontsize=9.5); a2.grid(axis="x", visible=False)
+    save(f, "res_ext_methods", t, "Interaction signals win where history exists, structure wins where it does not", "Post-freeze, exploratory. Left: pooled NDCG@3. Right: split by the joined competition's prior teams; the best single input flips from KG/wiki (cold) to velocity + ItemKNN (warm).", top=0.80)
+
+
 if __name__ == "__main__":
     names = sys.argv[1:] or list(REG)
     for n in names:

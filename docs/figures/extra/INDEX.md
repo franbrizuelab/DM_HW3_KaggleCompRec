@@ -9,6 +9,7 @@ Space columns: lines of column text displaced at one-column width (3.0 in) and a
 | Figure | Takeaway | Suggested use | Replaces | 1 col lines | full-width lines |
 |---|---|---|---|---|---|
 | [`res_cold_start_buckets`](res_cold_start_buckets.svg) | **Does structure help brand-new competitions?.** For questions whose joined competition had NO team yet (8,482), NDCG@3 is MostPop 0.05, raw metadata 0.18, KG 0.40, wiki 0.40 (KG minus raw +0.225, CI [+0.085, +0.362]); with 1-99 teams no clear gain; with 100+ teams +0.04. NEW analysis, not in the paper yet. | MAIN TEXT (recommended): it is the research question. Pair with eda_cold_start_share. | adds a result; no table replaced | 10 | 33 |
+| [`res_ext_methods`](res_ext_methods.svg) | **Interaction signals win where history exists, structure wins where it does not.** Post-freeze, exploratory. Pooled NDCG@3 (9 pre-freeze windows): everything 0.641, wiki 0.629, KG 0.620, velocity+ItemKNN 0.613, TrendPop (training-free) 0.577, raw 0.562. By joined competition's prior teams: cold KG/wiki 0.40 vs velocity+ItemKNN 0.245; warm (80% of questions) velocity+ItemKNN 0.689 vs KG/wiki 0.678. | MAIN TEXT if you keep the complementary methods; the story that answers 'when is structure needed?'. | adds a result | about 22 | about 46 |
 | [`res_forest_pairs`](res_forest_pairs.svg) | **Both structured inputs beat raw metadata; wiki vs KG is a tie.** KG-raw +0.056, wiki-raw +0.063 (10/10 windows each, CIs exclude 0); wiki-KG +0.007 (CI spans 0); raw-MostPop +0.049 (CI spans 0). | MAIN TEXT: replaces Table 6 (pairwise comparisons). | Table 6 (~10 col lines) | 12 | 39 |
 | [`res_per_window_lines`](res_per_window_lines.svg) | **KG and wiki beat raw metadata in every window.** Per-window NDCG@3 for 10 half-year windows; the last is the frozen test window. | MAIN TEXT or merge with the forest plot; replaces the 'Wins' column and some backtest prose. | ~60 words of prose | 14 | 48 |
 | [`res_slices_forest`](res_slices_forest.svg) | **Where structure helps, and where it hurts.** Gain over raw metadata by slice: users with 3-5 past competitions +0.070 (vs +0.042 for >10), Playground +0.28, data type never tried -0.078 (KG) / -0.039 (wiki). | MAIN TEXT: replaces Table 8 (full-width table*). | Table 8 (~24 col lines) | 11 | 37 |
@@ -29,6 +30,10 @@ Space columns: lines of column text displaced at one-column width (3.0 in) and a
 | [`res_test_by_month`](res_test_by_month.svg) | **The frozen test window, month by month.** Sep 2025 is hard for all methods (the most-joined competition was brand new); from Oct methods converge. | README / appendix. | - | 13 | 46 |
 
 ## Gallery
+
+### res_ext_methods
+
+![res_ext_methods](res_ext_methods.svg)
 
 ### res_cold_start_buckets
 
