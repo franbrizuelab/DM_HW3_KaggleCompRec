@@ -174,7 +174,7 @@ Test  & 63,394  & 3,793  & 4,777  & 1,467 \\
 Every feature, KG edge and Wiki page is built by a function \texttt{asof($s$)} that reads only rows dated before $s$, and that masks the rank percentile of any competition not ended before $s$.
 Whole-competition totals (teams, competitors, submissions), final ranks of running competitions, and user tier/achievements (which describe today) are never used.
 A unit test checks that the newest timestamp in every view is earlier than $s$, and a ``poison'' test scrambles everything not knowable at $s$ and asserts every view is unchanged; we verified that the test fails when the rank mask is removed.
-\todo{Leak demo: rebuild validation features with cutoff $s{+}30$ days and report the score jump.}
+\textbf{Leak demo.} Rebuilding the validation features with a cutoff of $s{+}30$ days (training and validation both) lifts the KG ranker from 0.716 to \textbf{0.994} NDCG@3, because the user's own in-window joins enter the history features; raw metadata moves by only $+0.009$, bounded by the 0.764 non-personalised oracle. Every feature therefore goes through \texttt{asof}.
 
 %% ------------------------------------------------------------------------------------------------------------------
 \section{Data Processing}
@@ -338,10 +338,14 @@ Without a popularity cue, Qwen3-8B scores 0.300 (names), 0.333 (Wiki) and 0.352 
 \label{sec:cases}
 \todo{Cases where the KG helps, hurts, and where P1/P2 differ, with the user's history and the top-3 lists.}
 
-\subsection{Feature importance}
-\todo{SHAP / gain importance for the P0+P1 ranker.}
+\subsection{Ablations}
+\label{sec:ablate}
+We ran 22 configurations of the rolling backtest in parallel (one seed): the full KG, each of nine feature groups removed, and raw metadata plus a single group. No single group is critical: removing one changes NDCG@3 by between $-0.018$ and $+0.009$, with most intervals including zero. The largest losses come from the candidate-descriptive groups (segment, host, reward band); removing the teammate, metric-family, data-type or tag-path groups slightly \emph{raises} the score. Adding one group to raw metadata gains up to $+0.04$ (teammates $+0.041$, metric $+0.038$, tag paths $+0.036$), and all groups together gain $+0.061$. KG plus Wiki features (0.626) are no better than Wiki alone (0.623). The gain from structure therefore comes mainly from describing the \emph{new} competition, not from user-specific paths.
 
-%% ------------------------------------------------------------------------------------------------------------------
+\subsection{Skill test}
+\label{sec:skill}
+To isolate ``where will the user do well'' from ``what will they join'', we predict the private-leaderboard percentile of 98{,}778 (user, competition) pairs the user did join (238 competitions, rolling origin). Spearman correlation with the true percentile (95\% CI over competitions): user's mean past percentile 0.341; per-data-type mean 0.292; raw metadata 0.113; Wiki 0.115; KG 0.366 (AUC for a top-half finish 0.684 vs.\ 0.667 for the user-mean baseline). The KG's skill features are what let the ranker predict skill at all, but the plain user mean already captures most of it: KG $-$ user mean $=+0.025$ [+0.007, +0.041]. Skill is mostly general rather than data-type specific.
+
 \section{Conclusion}
 \label{sec:conclusion}
 \todo{Answer the research question with the final numbers, effect sizes and CIs, and the cost.}

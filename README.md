@@ -165,18 +165,21 @@ The three variants differ only in how each candidate is described; the history a
 5. **User-level confidence intervals are too optimistic.** On validation, P0 − MostPop is +0.094 with a user-level 95% CI of [+0.086, +0.101] but [−0.037, +0.221] when resampling competitions.
 6. **Ranker over-fits to competition identity.** High-cardinality competition columns (such as the metric name) let it memorise per-competition popularity; dropping that column raised every ranker.
 7. **The boundary-label leak we worried about is negligible here.** Purging training questions whose labels were not yet known at the split date removes 564 of 78,951 questions and moves validation NDCG@3 by −0.006 (P0), +0.006 (P1) and −0.003 (P2). We apply it anyway.
+8. **Leakage would have been catastrophic for the KG.** Rebuilding every feature with a cutoff of s + 30 days (the spec's leak demo) lifts the KG ranker from 0.716 to **0.994** validation NDCG@3, because the user's own in-window joins leak into the history features; raw metadata moves only +0.009, bounded by the 0.764 oracle. This is why every feature goes through `asof(s)`.
+9. **The KG helps mainly by describing the new competition, not through user paths.** In 22 parallel ablations (feature-group drop-one and add-one, one seed) no single group is critical (drop-one effects −0.018 to +0.009 NDCG@3; most intervals include 0). The largest losses come from removing candidate-descriptive groups (segment, host, reward band). Adding KG to the wiki features gains nothing (0.626 vs 0.623).
+10. **Skill is mostly general.** Predicting the finish percentile of competitions a user did join, the KG's skill features reach Spearman 0.366 (AUC 0.684 for a top-half finish) against 0.112 without them, but a plain "user's mean past percentile" already gets 0.341 (AUC 0.667); the KG gain over it is +0.025 [+0.007, +0.041]. A per-data-type mean is _worse_ than the overall mean (0.292).
 
 ## Progress
 
 | Step | State | |
 |---|---|---|
 | Environment, data download, cleaning, frozen question files | done | `▰▰▰▰▰▰▰▰▰▰` |
-| Leakage-safe `asof` views + tests (mutation-checked) | done on synthetic data; real-data run pending | `▰▰▰▰▰▰▰▰▱▱` |
+| Leakage-safe `asof` views + tests (mutation-checked, passing on the real data) | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Baselines (random, MostPop, Content-KNN), evaluator with competition-clustered CIs | done | `▰▰▰▰▰▰▰▰▰▰` |
-| P0 raw metadata, P1 knowledge graph, P2 wiki (681 pages, 40 min, 0 errors) rankers | done on validation; KG ablations pending | `▰▰▰▰▰▰▰▰▱▱` |
+| P0 raw metadata, P1 knowledge graph, P2 wiki (681 pages, 40 min, 0 errors) rankers | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Rolling-origin backtest (153 competitions, 3 seeds) | done | `▰▰▰▰▰▰▰▰▰▰` |
 | LLM reranker: prompts, rented-GPU runner, parser, validation runs | done on validation; test run pending | `▰▰▰▰▰▰▰▱▱▱` |
-| Skill test: predict finish percentile of joined pairs | planned | `▱▱▱▱▱▱▱▱▱▱` |
+| KG ablations (22 configs, parallel on Modal), real-data leakage run, leak demo, skill test | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Freeze settings, single test run, slices, cost table, cases, faithfulness check | planned | `▱▱▱▱▱▱▱▱▱▱` |
 | Paper (skeleton compiled, results being filled in) | in progress | `▰▰▰▰▰▱▱▱▱▱` |
 
@@ -188,8 +191,8 @@ gantt
     section Done
     Data, questions, baselines, three rankers, backtest, LLM validation runs :done, 2026-12-02, 1d
     section Next
-    KG ablations, real-data leakage run, skill test    :active, 2026-12-02, 1d
-    Freeze settings                                    :2026-12-02, 1d
+    KG ablations, real-data leakage run, skill test    :done, 2026-12-02, 1d
+    Freeze settings                                    :active, 2026-12-02, 1d
     Single test run                                    :2026-12-03, 1d
     Slices, cost, cases, faithfulness check            :2026-12-03, 1d
     section Paper
@@ -207,6 +210,8 @@ src/
   03_questions.py    snapshots, candidates, grades        04_kg.py           P1 edges, features, KG text
   05_wiki.py         P2 pages via Ollama                  06_features.py     P0 feature matrix
   07_baselines.py    random, MostPop, Content-KNN         08_lambdarank.py   LightGBM LambdaRank
+  08c_ablate.py      KG ablations (parallel)              12_leak_demo.py    leak demo (cutoff s+30d)
+  13_skill_test.py   finish-percentile skill test
   10_evaluate.py     metrics, clustered CIs               metrics.py         NDCG, Recall, MRR, HitRate@1, coverage
   08b_backtest.py    rolling-origin backtest              11_backtest_pairs.py  pairwise comparisons
   05b_embed.py       wiki embeddings (CPU)                09_llm_prompts.py / 09_llm_eval.py  LLM prompts, parser
