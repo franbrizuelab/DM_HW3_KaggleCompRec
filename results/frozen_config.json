@@ -1,0 +1,73 @@
+{
+  "frozen_on": "2026-12-02",
+  "git_commit_at_freeze": "67cc6f36c5e245f5293fdb3431b4af83e1ba72cd",
+  "note": "Everything below is fixed BEFORE the test window (snapshots 2025-07..2025-12) is evaluated. The test set is run once.",
+  "data": {
+    "meta_kaggle_download_date": "2026-12-02",
+    "question_files_sha256": {
+      "train": "341df58ecea888ca2e1bad0538ce6bdcde499fde6b8ff6d14b61e2cb2650688f",
+      "val": "2ffb19735445213b53a27faa5ce1e5b2a6e59f3567e96267fd474caaff3a67d3",
+      "test": "0fba1dd9917e94b17c3b5f5a8baf7a39ae73760c008de39515dbf1c4e88b0ffe"
+    },
+    "wiki_pages_sha256_of_concatenation": "8f1e21fe9950b8585d2d0e2d687e62443c2f3bcce8f55580098536234545a746",
+    "wiki_pages": 681
+  },
+  "main_metric": "NDCG@3 (median candidates 8-9 < 10). Also NDCG@5, Recall@3, MRR, HitRate@1, Coverage, random floor, oracle ceiling.",
+  "uncertainty": "95% CI, 1000 resamples; PRIMARY resamples competitions (cluster = competition the user joined); secondary resamples users.",
+  "protocol_A_spec": {
+    "description": "spec protocol: train on the train split, early stopping on validation NDCG@3, predict test, 3 seeds, mean score",
+    "purge_before": "2025-07-01",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "common": "lambdarank, lr 0.05, eval_at [3,5], early stopping 50, metric_code dropped",
+    "P0": {
+      "min_data_in_leaf": 50,
+      "num_leaves": 31
+    },
+    "P1": {
+      "min_data_in_leaf": 400,
+      "num_leaves": 12
+    },
+    "P2": {
+      "min_data_in_leaf": 50,
+      "num_leaves": 31
+    },
+    "config_selection": "8-configuration grid per feature set on the validation window, same grid for every set"
+  },
+  "protocol_B_backtest": {
+    "description": "rolling-origin backtest (src/08b_backtest.py) extended with the test window as a 10th window; one fixed config for all feature sets, no tuning",
+    "windows": "half-years 2021-01 .. 2025-01 (already run) plus 2025-07",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "purge": true,
+    "min_data_in_leaf": 100,
+    "num_leaves": 31,
+    "lr": 0.05
+  },
+  "wiki": {
+    "model": "qwen3:8b via Ollama, temperature 0, thinking off, built once from launch-time fields",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "llm": {
+    "model": "Qwen/Qwen3-8B bf16 (vLLM on Modal L40S)",
+    "temperature": 0,
+    "thinking": "off",
+    "max_tokens": 500,
+    "prompt": "src/09_llm_prompts.py with --pop (shared popularity cue), 3 variants names/wiki/kg, per-candidate text cap 300 chars, 3 KG paths",
+    "sample": "600 test questions, seed 0, stratified by snapshot",
+    "missing_candidates": "appended in MostPop order; parse-failure and missing rates are reported"
+  },
+  "decisions_made_on_validation_only": [
+    "feature set definitions",
+    "metric_code dropped",
+    "per-set LightGBM configs",
+    "LLM prompt wording and popularity cue",
+    "parser accepts C<id> or #index"
+  ]
+}

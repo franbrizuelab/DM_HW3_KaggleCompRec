@@ -41,7 +41,7 @@ if __name__ == "__main__":
                       "CI_user_lo": u["ci_lo"], "CI_user_hi": u["ci_hi"], "sig_user": u["significant"]})
         rows.append(r)
     out = pl.DataFrame(rows, strict=False).sort(f"NDCG@{a.k}")
-    out.write_csv(REPO / "results" / f"metrics_{a.split}.csv")
+    out.write_csv(REPO / "results" / f"metrics_{a.split}{'_' + a.restrict if a.restrict else ''}.csv")
     cfg = dict(tbl_cols=-1, tbl_rows=60, float_precision=3, tbl_width_chars=260, fmt_str_lengths=30, tbl_hide_dataframe_shape=True, tbl_hide_column_data_types=True)
     with pl.Config(**cfg):
         print(out)
