@@ -29,7 +29,7 @@ Status: DONE / RUNNING / TODO. "Rate" = how fast it is progressing now (measured
 | 6 | Baselines: random, MostPop, Content-KNN (val) | DONE | 100% | 9 s (measured) | 4 |
 | 7 | P0 features + LambdaRank (3 seeds, val) | DONE | 100% | 16 s + 15 s (measured) | 4 |
 | 8 | P1 KG build + features + LambdaRank (val) | DONE (v1) | 100% build, diagnosis 0% | 17 s + 15 s | 4 |
-| 9 | Wiki generation, 673 pages (Qwen3-8B) | RUNNING | ~97% | ~18 pages/min with CPU contention (measured), ~1,100 prompt + 80 output tokens/page | 1 |
+| 9 | Wiki generation, 681 pages (Qwen3-8B) | DONE | 100% | 39.3 min for 673 pages with 4 parallel + CPU contention (measured); 1,063 prompt + 80 output tokens/page, 0 errors | 1 |
 | 10 | Paper skeleton (ACL LaTeX, 6 pp, real stats, worked example) | DONE (skeleton) | ~45% of final text | - | 3-8 |
 | 11 | Evaluator upgrades: competition-cluster bootstrap (primary CI), keep user bootstrap, non-personalised oracle ceiling, HitRate@1, per-snapshot tables | TODO | 0% | ~30 min my time | 4,6,7 |
 | 12 | P2: embed Wiki pages (CPU), similarity features, LambdaRank P2 | TODO | 0% | embeddings ~2 min, rest minutes | 9 |
@@ -44,13 +44,13 @@ Status: DONE / RUNNING / TODO. "Rate" = how fast it is progressing now (measured
 | 21 | Wiki faithfulness check (50 pages) + LLM-reason faithfulness | TODO | 0% | ~40 min | 9,19 |
 | 22 | Paper: fill all TODOs, verify bibliography, polish, slides | TODO | 0% | ~1.5-2 days incl. slides | 20,21 |
 
-Core experiment packages (1-9, 11-21): 9 done of 20 -> 45% by count, ~35% by remaining effort.
+Core experiment packages (1-9, 11-21): 9 done of 20 -> 45% by count, ~35% by remaining effort (Wiki finished 18:05).
 
 ## Timeline (local time, my working time is the bottleneck; GPU jobs overlap)
 
 | When | What | Package |
 |---|---|---|
-| Dec 2 18:05 | Wiki done; first commit pushed to local repo | 9 |
+| Dec 2 18:05 | Wiki done (681 pages); repo initialised and committed | 9 |
 | 18:05-18:40 | Evaluator upgrades, oracle ceiling, per-snapshot tables | 11 |
 | 18:40-19:15 | Embeddings, P2 features, P2 LambdaRank on val | 12 |
 | 19:15-20:30 | Rolling backtest + KG diagnosis (CPU) | 13, 14 |

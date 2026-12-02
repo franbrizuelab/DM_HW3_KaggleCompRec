@@ -1,0 +1,23 @@
+{
+  "download_date": "2026-12-02",
+  "users_ge3": 79053,
+  "items": 681,
+  "interactions": 561936,
+  "late_or_prelaunch_dropped_share": 0.2556575473823679,
+  "sparsity": 0.9895619015648399,
+  "share_of_joins_to_top5pct_items": 0.19490831696136215,
+  "segment_counts": [
+    {
+      "HostSegmentTitle": "Research",
+      "count": 189
+    },
+    {
+      "HostSegmentTitle": "Featured",
+      "count": 329
+    },
+    {
+      "HostSegmentTitle": "Playground",
+      "count": 163
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "train": {
+    "questions": 78951,
+    "rows": 612315,
+    "users": 24349,
+    "median_candidates": 8.0,
+    "min_candidates": 1,
+    "mean_positives": 1.209294372458867,
+    "grade_counts": {
+      "2": 44175,
+      "3": 15645,
+      "0": 516840,
+      "1": 35655
+    }
+  },
+  "val": {
+    "questions": 5804,
+    "rows": 45477,
+    "users": 3919,
+    "median_candidates": 8.0,
+    "min_candidates": 4,
+    "mean_positives": 1.1531702274293592,
+    "grade_counts": {
+      "0": 38784,
+      "2": 3280,
+      "1": 2521,
+      "3": 892
+    }
+  },
+  "test": {
+    "questions": 8188,
+    "rows": 73431,
+    "users": 5508,
+    "median_candidates": 9.0,
+    "min_candidates": 3,
+    "mean_positives": 1.225818270639961,
+    "grade_counts": {
+      "3": 1467,
+      "2": 4777,
+      "0": 63394,
+      "1": 3793
+    }
+  },
+  "note": "if median_candidates < 10 report @3 and/or widen deadline to 14+ days (spec risk table)"
+}
