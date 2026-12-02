@@ -34,3 +34,4 @@ results/ext_per_question.parquet
 report/figs/*.png
 report/authors.tex
 report/main.pdf
+report/contributions.tex

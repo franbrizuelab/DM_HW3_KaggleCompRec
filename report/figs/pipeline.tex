@@ -1,0 +1,48 @@
+% Pipeline diagram (Figure 1). Hand-placed grid: orthogonal arrows, no crossings. Palette = the validated project palette.
+\definecolor{cRaw}{HTML}{00B894}\definecolor{cKG}{HTML}{257DE0}\definecolor{cWiki}{HTML}{F47230}\definecolor{cLLM}{HTML}{6A4CE2}
+\definecolor{fRaw}{HTML}{D6F4EC}\definecolor{fKG}{HTML}{D9E8FB}\definecolor{fWiki}{HTML}{FDE3D4}\definecolor{fLLM}{HTML}{E4DFFA}
+\definecolor{cInk}{HTML}{191919}\definecolor{cGrey}{HTML}{6B6B6B}\definecolor{fGrey}{HTML}{EDEDED}\definecolor{fLane}{HTML}{F6F6F6}
+\begin{tikzpicture}[
+  font=\small, >=Stealth, x=1cm, y=1cm,
+  box/.style={draw, rounded corners=3pt, line width=0.8pt, align=center, inner sep=3pt, minimum height=10mm, text=cInk},
+  neutral/.style={box, draw=cGrey, fill=fGrey},
+  raw/.style={box, draw=cRaw, fill=fRaw},  kg/.style={box, draw=cKG, fill=fKG},
+  wiki/.style={box, draw=cWiki, fill=fWiki}, llm/.style={box, draw=cLLM, fill=fLLM},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=1pt, draw=cGrey},
+  bus/.style={line width=1pt, draw=cGrey},
+  lane/.style={draw=cGrey, dashed, rounded corners=4pt, fill=fLane},
+  lbl/.style={anchor=north west, font=\small\bfseries, text=cInk, inner sep=2pt},
+  sub/.style={font=\scriptsize, text=cGrey}]
+  % lanes (background)
+  \begin{scope}[on background layer]
+    \path[lane] (-0.3,2.0) rectangle (17.3,5.1);
+    \path[lane] (-0.3,-3.75) rectangle (17.3,1.4);
+  \end{scope}
+  \node[lbl] at (-0.2,5.05) {Built in advance (offline, once)};
+  \node[lbl] at (-0.2,1.35) {At each recommendation};
+  % lane A
+  \node[neutral, minimum width=1.9cm] (mk) at (1.0,3.0) {\textbf{Meta Kaggle}\\[-1pt]{\scriptsize 7 tables}};
+  \node[neutral, minimum width=2.6cm] (as) at (3.7,3.0) {\textbf{\texttt{asof}($s$) views}\\[-1pt]{\scriptsize rows dated $<s$}};
+  \node[raw,  minimum width=3.2cm] (p0) at (6.9,3.0)  {\textbf{P0 raw metadata}\\[-1pt]{\scriptsize flat columns}};
+  \node[kg,   minimum width=3.2cm] (p1) at (10.5,3.0) {\textbf{P1 knowledge graph}\\[-1pt]{\scriptsize edges, paths, skill}};
+  \node[wiki, minimum width=3.2cm] (p2) at (14.1,3.0) {\textbf{P2 LLM wiki}\\[-1pt]{\scriptsize 681 pages + embeddings}};
+  \draw[arr] (mk) -- (as);
+  \draw[bus] (as.north) -- ++(0,0.55) -- (6.9,4.45) -- (14.1,4.45);
+  \draw[arr] (6.9,4.45) -- (p0.north); \draw[arr] (10.5,4.45) -- (p1.north); \draw[arr] (14.1,4.45) -- (p2.north);
+  % lane B
+  \node[neutral, minimum width=2.8cm] (u) at (1.4,0) {\textbf{User $u$, snapshot $s$}\\[-1pt]{\scriptsize + open candidates}};
+  \node[box, draw=cGrey, fill=white, minimum width=10.8cm, minimum height=12mm] (bi) at (10.5,0) {};
+  \node[font=\small\bfseries, text=cInk, anchor=north west] at ([xshift=2mm,yshift=-1mm]bi.north west) {Build the input for each (user, candidate)};
+  \node[raw,  minimum width=2.8cm, minimum height=4.5mm, inner sep=1pt, font=\scriptsize] at (6.9,-0.27) {P0 columns};
+  \node[kg,   minimum width=3.1cm, minimum height=4.5mm, inner sep=1pt, font=\scriptsize] at (10.5,-0.27) {KG paths + skill features};
+  \node[wiki, minimum width=2.8cm, minimum height=4.5mm, inner sep=1pt, font=\scriptsize] at (14.1,-0.27) {wiki similarity};
+  \draw[arr] (u) -- (bi.west);
+  \draw[arr] (p0.south) -- (6.9,0.6); \draw[arr] (p1.south) -- (10.5,0.6); \draw[arr] (p2.south) -- (14.1,0.6);
+  % models and output
+  \node[neutral, minimum width=3.4cm] (gb) at (7.2,-2.3) {\textbf{LightGBM LambdaRank}\\[-1pt]{\scriptsize features $\to$ scores}};
+  \node[llm, minimum width=4.2cm] (ll) at (11.5,-2.3) {\textbf{Qwen3-8B, zero-shot}\\[-1pt]{\scriptsize prompt $\to$ JSON ids + reasons}};
+  \node[neutral, minimum width=2.3cm] (out) at (15.7,-2.3) {\textbf{Top-3 list}\\[-1pt]{\scriptsize LLM: + reasons}};
+  \draw[arr] (7.2,-0.6) -- (gb.north); \draw[arr] (11.5,-0.6) -- (ll.north);
+  \draw[bus] (gb.south) -- (7.2,-3.3) -- (15.7,-3.3); \draw[bus] (ll.south) -- (11.5,-3.3);
+  \draw[arr] (15.7,-3.3) -- (out.south);
+\end{tikzpicture}

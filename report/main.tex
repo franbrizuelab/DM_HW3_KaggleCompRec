@@ -15,7 +15,7 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
 
 % Visible placeholders: every red item is still open. Search for "TODO" before submitting.
 \newcommand{\todo}[1]{{\color{red}[TODO: #1]}}
@@ -54,7 +54,7 @@ KGAT \citep{wang2019kgat}, KGIN \citep{wang2021kgin} & interactions + item KG & 
 \caption{Related work and how ours differs.}
 \label{tab:related}
 \end{table*}
-Kaggle lists hundreds of competitions, but an experienced participant (at least three past competitions) can commit to one or two in the next one to three months. Time is the scarce resource, so the decision is which open competition to enter now. A good recommendation is one the user both joins and finishes well in (top half, ideally top 10\% of the private leaderboard), not merely a popular one.
+Kaggle lists hundreds of competitions, but an experienced participant (at least three past competitions) can commit to one or two in the next one to three months. Time is scarce, so the decision is which open competition to enter now. A good recommendation is one the user both joins and finishes well in (top half, ideally top 10\% of the private leaderboard), not merely a popular one.
 The difficulty is cold start: every candidate is new, so models that learn one vector per item ID cannot score it, and only launch-time information and the user's history exist.
 Our research question is: \textbf{for brand-new competitions, does structuring Meta Kaggle into a knowledge graph rank better than raw metadata or an LLM wiki, and at what cost?}
 Contributions, verified in \S\ref{sec:results}--\S\ref{sec:analysis}: (1) a leakage-safe, time-split benchmark with graded relevance; (2) a controlled comparison of a KG, an LLM wiki and raw metadata under the same ranker, candidates and LLM; (3) an analysis of where structure helps and hurts, its cost, and the faithfulness of LLM reasons.
@@ -92,7 +92,7 @@ Long tail & top 5\% of competitions take 19.5\% of joins; 41\% have $<500$ joine
 \subsection{Data}
 \label{sec:cleaning}
 We use seven Meta Kaggle tables \citep{metakaggle} (2010--2026). We keep Featured (329), Research (189) and Playground (163) competitions that ended by the download date (11 unfinished ones have no final ranks), drop teams without a submission, give every team member the interaction, and keep users with $\ge3$ joins (less history gives no personal signal).
-Two properties of the dump shape the data. \texttt{Teams.ScoreFirstSubmittedDate} is empty for every team, so a team's first submission is its earliest \texttt{SubmissionDate}. And \texttt{Submissions.csv} holds \emph{late} submissions to finished competitions (up to years after the deadline) and a few before launch, which are not users choosing to compete: 25.6\% of user--team interactions fell outside [launch, deadline] and were dropped.
+Two properties of the dump matter: \texttt{Teams.ScoreFirstSubmittedDate} is empty, so a team's first submission is its earliest \texttt{SubmissionDate}; and \texttt{Submissions.csv} holds \emph{late} submissions (up to years after the deadline) and a few pre-launch ones, 25.6\% of user--team interactions, which are not users choosing to compete and were dropped.
 The question files hold 78{,}951 training questions (24{,}349 users, 244 distinct candidates, snapshots 2019-01 to 2024-12), 5{,}804 validation (3{,}919 users, 21 candidates, 2025-01 to 06) and 8{,}188 test questions (5{,}508 users, 27 candidates, 2025-07 to 12; user history may reach back to 2010). Because the median number of candidates is below 10, \textbf{NDCG@3 is our main metric}; validation and test contain few distinct competitions (\S\ref{sec:limits}).
 
 
@@ -100,7 +100,7 @@ The question files hold 78{,}951 training questions (24{,}349 users, 244 distinc
 \label{sec:processing}
 \subsection{Main method: knowledge graph (P1)}
 \label{sec:kg}
-\textbf{Steps.} (i) Map each competition's tags to a data type (tabular, image, text, audio, video, time series, mixed; hand-made map plus a title-keyword fallback); (ii) map 228 metric names to a family (binary, multiclass, regression, ranking, segmentation, other) by rules; (iii) add host (\texttt{OrganizationId}; \texttt{HostName} is empty), segment and reward-band edges; (iv) add dated user edges \textsf{joined}, \textsf{finished\_pct} (only for competitions ended before $s$) and \textsf{teamed\_with}. Every edge carries a date, so \texttt{asof}($s$) keeps only edges known before $s$. Data type is unknown for 28\% of competitions. \textbf{Why.} The user's finish percentile in the candidate's data type is the main skill signal, which raw columns cannot express. \textbf{Tools}: Polars and hand-written rules, no LLM. The graph yields 34 ranker features (path counts through tags, finish percentile per data type, metric family and host, teammates who joined, user skill and activity) and, for the LLM, the strongest paths per candidate. A real processed example (validation, 2025-06-01):
+\textbf{Steps.} (i) Map each competition's tags to a data type (tabular, image, text, audio, video, time series, mixed; hand-made map plus title keywords) and its 228 metric names to a family (binary, multiclass, regression, ranking, segmentation, other) by rules; (ii) add host (\texttt{OrganizationId}), segment and reward-band edges; (iii) add dated user edges \textsf{joined}, \textsf{finished\_pct} (only for competitions ended before $s$) and \textsf{teamed\_with}, so that \texttt{asof}($s$) keeps only edges known before $s$. Data type is unknown for 28\% of competitions. \textbf{Why.} The user's finish percentile in the candidate's data type is the main skill signal, which raw columns cannot express. The graph yields 34 ranker features (path counts through tags, finish percentile per data type, metric family and host, teammates who joined, user skill and activity) and, for the LLM, the strongest paths per candidate (no LLM is needed to build it). A real processed example (validation, 2025-06-01):
 \begin{quote}\scriptsize\ttfamily\raggedright
 C102335: time series, CMI\_2025 (other), Featured.\\
 \hspace*{1em}Path: 6 of your past competitions are tagged 'health'\\
@@ -123,26 +123,9 @@ Data: time series | Metric: CMI\_2025, higher is better | Domain: health
 \label{sec:method}
 \begin{figure*}[t]
 \centering
-\resizebox{0.9\textwidth}{!}{%
-\begin{tikzpicture}[box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=2pt, minimum height=7mm}, lane/.style={draw, dashed, rounded corners=3pt, inner sep=5pt}, arr/.style={-{Stealth[length=1.8mm]}, thick}, lbl/.style={font=\footnotesize\bfseries, anchor=south west}]
-  \node[box] (mk) at (0,3.9) {Meta Kaggle\\7 tables};
-  \node[box] (as) at (3.1,3.9) {\texttt{asof}($s$) views\\rows dated $<s$};
-  \node[box] (p0) at (6.9,4.9) {P0 raw table\\(flat columns)};
-  \node[box] (p1) at (6.9,3.9) {P1 KG\\(edges with dates)};
-  \node[box] (p2) at (6.9,2.9) {P2 wiki\\(681 pages, embeddings)};
-  \node[box] (st) at (10.9,3.9) {stored: feature code,\\KG edges, wiki pages};
-  \draw[arr] (mk)--(as); \draw[arr] (as)--(p0); \draw[arr] (as)--(p1); \draw[arr] (as)--(p2); \draw[arr] (p0)--(st); \draw[arr] (p1)--(st); \draw[arr] (p2)--(st);
-  \node[lane, fit=(mk)(as)(p0)(p2)(st), label={[lbl]north west:Built in advance}] (la) {};
-  \node[box] (u) at (0,0.2) {user $u$, snapshot $s$\\+ open candidates};
-  \node[box] (bi) at (3.6,0.2) {build input per $(u,c)$:\\P0 columns | KG paths, skill\\| wiki similarity};
-  \node[box] (gb) at (8.3,1.0) {LightGBM LambdaRank\\features $\to$ scores};
-  \node[box] (ll) at (8.3,-0.7) {Qwen3-8B, zero-shot:\\prompt $\to$ JSON\\ids + reasons};
-  \node[box] (out) at (12.4,0.2) {top-3 ranking\\(LLM: + reasons);\\\# mapped to competition};
-  \draw[arr] (u)--(bi); \draw[arr] (bi)--(gb); \draw[arr] (bi)--(ll); \draw[arr] (gb)--(out); \draw[arr] (ll)--(out);
-  \draw[arr] (st.south) -- ++(0,-1.0) -| (bi.north);
-  \node[lane, fit=(u)(bi)(gb)(ll)(out), label={[lbl]north west:At each recommendation}] (lb) {};
-\end{tikzpicture}}
-\caption{Pipeline. Built in advance: tables, \texttt{asof} views, KG edges, wiki pages. At each recommendation: build the input for every (user, candidate) from \texttt{asof}($s$), then rank with LightGBM or prompt the LLM. Only the representation changes between runs.}
+\resizebox{0.97\textwidth}{!}{%
+\input{figs/pipeline.tex}}
+\caption{Pipeline. Colours mark the three representations (raw metadata, KG, wiki). Built in advance: tables, \texttt{asof} views, KG edges, wiki pages. At each recommendation: build the input for every (user, candidate) from \texttt{asof}($s$), then rank with LightGBM or prompt the LLM (LLM ids are mapped back to competitions; omitted candidates are appended in MostPop order). Only the representation changes between runs.}
 \label{fig:pipeline}
 \end{figure*}
 \textbf{Retrieval.} The query is the user's history before $s$ plus the open candidates; per candidate we use the P0 columns, the KG paths and skill features, or the similarity of its wiki page to the user's past pages.
@@ -158,17 +141,17 @@ Ids are the \# positions, mapped back to competitions (competition ids are also 
 \section{Experimental Setup}
 \label{sec:setup}
 \textbf{Split and validation.} By time: training snapshots 2019-01 to 2024-12, validation 2025-01 to 2025-06 (feature definitions, an 8-configuration hyperparameter grid per model, LLM prompt and cue), test 2025-07 to 2025-12, evaluated once after the settings were frozen and tagged (\texttt{frozen-2026-12-02}). Because the test window has few competitions we also report a rolling backtest of ten half-year windows (168 competitions; the tenth is the test window), one fixed configuration, no tuning.
-\textbf{Leakage prevention.} Every feature, edge and page is built by \texttt{asof}($s$), which reads only rows dated before $s$ and hides the final rank of any competition not ended before $s$; timestamp and ``poison'' tests guard it, and training questions whose labels were unknown at the split date are purged. Building features at cutoff $s{+}30$ days lifts the KG ranker from 0.716 to 0.994 validation NDCG@3 (raw metadata: $+0.009$).
+\textbf{Leakage prevention.} Every feature, edge and page is built by \texttt{asof}($s$), which reads only rows dated before $s$ and hides the final rank of any competition not ended before $s$; timestamp and ``poison'' tests guard it, and training questions with labels unknown at the split date are purged. Features built at cutoff $s{+}30$ days lift the KG ranker from 0.716 to 0.994 validation NDCG@3 (raw metadata $+0.009$).
 \textbf{LLM memorisation.} The Qwen3 report is dated May 2025, so later competitions cannot be in its pretraining; earlier ones and recurring series (ARC Prize) might, but its near-random accuracy suggests little memorised signal.
 \textbf{Randomness.} Trained models: mean $\pm$ std over 3 seeds; LLM at temperature 0 (one run); 95\% CIs from 1,000 bootstrap resamples of \emph{competitions}, since users in a snapshot share the same few candidates.
 \textbf{Metrics.} NDCG@3 with graded gain $2^g-1$ (top ranks matter; median 8--9 candidates), HitRate@1 and MRR (one dominant answer), and coverage (share of test competitions recommended; not a substitute for accuracy).
-\textbf{Baselines:} Random (floor); MostPop (popularity dominates joins); Content-KNN (personalised, no training); the \emph{same ranker without our processing} (raw P0); a \emph{different processing} (wiki P2); the \emph{LLM with names only}. All share questions, candidates and metrics; the LLM prompts differ by 526 tokens on average (596 / 1,122 / 1,026), slightly above the $\pm500$ guideline. \textbf{Skipped:} ID-based BPR-MF, LightGCN, ItemKNN, SASRec and GRU4Rec give noise for competitions without interactions; LLM fine-tuning is impractical on 11\,GB.
+\textbf{Baselines:} Random (floor); MostPop (popularity dominates joins); Content-KNN (personalised, no training); the \emph{same ranker without our processing} (raw P0); a \emph{different processing} (wiki P2); the \emph{LLM with names only}. All share questions, candidates and metrics; the LLM prompts differ by 526 tokens on average (596 / 1,122 / 1,026), slightly above the $\pm500$ guideline.
 
 \section{Results}
 \label{sec:results}
 \subsection{Main results}
 \label{sec:main}
-Table~\ref{tab:main} compares all methods on the frozen test window. KG and wiki lead the trained rankers, ahead of raw metadata by about $0.04$ (seed-averaged scores, 95\% CI over 27 competitions: KG $+0.039$ [$-0.029$, $+0.108$], wiki $+0.038$ [$-0.022$, $+0.111$]); with 27 competitions the intervals include zero. Over the ten-window backtest (168 competitions, 67{,}613 questions) both beat raw metadata in \emph{every} window (KG $+0.056$ [$+0.028$, $+0.089$], wiki $+0.063$ [$+0.032$, $+0.094$]), and wiki versus KG is a tie ($+0.007$ [$-0.019$, $+0.030$]).
+Table~\ref{tab:main} compares all methods on the frozen test window. KG and wiki lead the trained rankers, about $0.04$ above raw metadata (seed-averaged scores, 95\% CI over 27 competitions: KG $+0.039$ [$-0.029$, $+0.108$], wiki $+0.038$ [$-0.022$, $+0.111$]); with 27 competitions the intervals include zero. Over the ten-window backtest (168 competitions) both beat raw metadata in \emph{every} window (KG $+0.056$ [$+0.028$, $+0.089$], wiki $+0.063$ [$+0.032$, $+0.094$]); wiki versus KG is a tie ($+0.007$ [$-0.019$, $+0.030$]).
 
 \begin{table*}[t]
 \centering\small
@@ -249,26 +232,17 @@ Table~\ref{tab:cost} compares costs: the KG is the cheapest to build and a ranke
 \caption{Cases on the test window: rank of the answer (lower is better; 5--10 candidates). Chosen by rule (R1: no team yet and raw $\ge3$, KG and wiki $\le2$; R2: new data type, KG $\ge4$, raw $\le2$; R3: KG $\le2$, wiki $\ge3$, skilled in the data type; R4: all LLM variants $\ge4$, raw $\le2$); the third-quartile case by rank gap among 270, 17, 135 and 80 matching questions.}
 \label{tab:cases}
 \end{table*}
-Table~\ref{tab:cases} shows one case per reason, picked by stated rules, not by success. In \#1 the answer has no team yet: MostPop ranks it last and raw metadata 3rd, while KG and wiki describe it and rank it 2nd (R1). In \#2 the answer is a text competition new to the user; the KG's history paths favour other data types (4th) while raw metadata ranks it 2nd (R2). In \#3 the user's top 4\% in a tabular competition is a KG path that lifts the answer to 2nd, while wiki similarity leaves it 5th (R3). In \#4 raw, KG and wiki rank the answer 2nd but the LLM 4th--6th (R4). \textbf{Pattern:} errors come from using history where it is uninformative (new data type) and from lacking a popularity signal (LLM). \textbf{First improvement:} fall back to a popularity or velocity score when the data type is new to the user.
+Table~\ref{tab:cases} shows one case per reason, picked by stated rules, not by success. In \#1 the answer has no team yet: MostPop ranks it last and raw metadata 3rd, while KG and wiki describe it and rank it 2nd (R1). In \#2 the answer is a text competition new to the user; the KG's history paths favour other data types (4th) while raw metadata ranks it 2nd (R2). In \#3 the user's top 4\% in a tabular competition is a KG path that lifts the answer to 2nd, while wiki similarity leaves it 5th (R3). In \#4 raw, KG and wiki rank the answer 2nd but the LLM 4th--6th (R4). \textbf{Pattern:} errors come from using history where it is uninformative (new data type) and from lacking a popularity signal (LLM); \textbf{first fix:} fall back to a popularity or velocity score when the data type is new to the user.
 
 \section{Conclusion and Limitations}
 \label{sec:conclusion}
 Structuring Meta Kaggle into a KG \emph{does} rank brand-new competitions better than raw metadata: NDCG@3 rises from 0.558 to 0.614 over ten windows (every window) and from 0.18 to 0.40 for competitions with no team yet, at 17\,s of build time and sub-millisecond serving. An LLM wiki is as accurate but takes 40 minutes of GPU to build; a zero-shot 8B LLM reranker adds nothing and its reasons are faithful only with KG text. \textbf{Recommendation:} deploy the KG ranker (as accurate as the wiki at a fraction of the build cost, with the most faithful reasons), switch to popularity or velocity once teams exist, and avoid history-based features for data types the user has not tried.
 \label{sec:limits}
-\textbf{Limitations.} Coverage: Kaggle competitions 2010--2026, experienced users, three segments; validation and test have 21 and 27 distinct competitions, so the headline rests on a backtest we added to the single split. The task conditions on the user joining something; the KG uses hand-made mappings. Models: an 8B zero-shot LLM, one prompt design, 600 questions, possible memorisation of recurring series; the reasons audit is 20 per variant by one rater; the complementary methods were chosen after seeing earlier results. \textbf{Next experiment:} a learned KG model (KGAT/KGIN) and a stronger LLM on the same questions.
+\textbf{Limitations.} Coverage: Kaggle competitions 2010--2026, experienced users, three segments; validation and test have 21 and 27 distinct competitions, so the headline rests on a backtest we added to the single split. The task conditions on the user joining something; the KG uses hand-made mappings. Models: an 8B zero-shot LLM, one prompt, 600 questions, possible memorisation of recurring series; the reasons audit is 20 per variant by one rater; the complementary methods were chosen after seeing earlier results. \textbf{Next:} a learned KG model (KGAT/KGIN) and a stronger LLM.
 
 \section*{Contributions of Each Member and AI Usage}
-\begin{itemize}\setlength\itemsep{0pt}\setlength\parskip{0pt}\footnotesize
-  \item \todo{Member 1 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 2 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 3 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 4 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 5 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 6 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 7 (ID): concrete work; sections or figures owned.}
-  \item \todo{Member 8 (ID): concrete work; sections or figures owned.}
-  \item All: slides and proofreading.
-\end{itemize}
+{\footnotesize\IfFileExists{contributions.tex}{\input{contributions}}{\input{contributions.example}}}
+
 \textbf{AI usage.} We used Claude Code (Anthropic, Claude Sonnet 5.5) as a coding and writing assistant for the pipeline code, figures, the reasons audit and drafting; Qwen3-8B generated the wiki pages and LLM outputs, and all-MiniLM-L6-v2 embedded the pages. The task, design and conclusions were decided by the team. \todo{Team: state what you verified yourselves.}
 
 \bibliography{refs}
