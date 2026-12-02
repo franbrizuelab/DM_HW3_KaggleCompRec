@@ -231,6 +231,10 @@ Structure helps most for users with little history (+0.070 vs +0.042) and for Pl
 | LLM test run (600 questions), slices, cost table, case studies, wiki faithfulness check | done | `▰▰▰▰▰▰▰▰▰▰` |
 | Paper (8 pages, all results filled in; names, bibliography check and polish pending) | in progress | `▰▰▰▰▰▰▰▰▱▱` |
 
+### More figures
+
+Exploratory data analysis and extra result figures (19, with their numbers as CSVs and notes on how each could be used) are in [`docs/figures/extra/INDEX.md`](docs/figures/extra/INDEX.md); the space plan for the paper is in [`docs/paper_space_plan.md`](docs/paper_space_plan.md).
+
 ## Repository layout
 
 ```text
@@ -246,7 +250,8 @@ src/
   08b_backtest.py    rolling-origin backtest              11_backtest_pairs.py  pairwise comparisons
   05b_embed.py       wiki embeddings (CPU)                09_llm_prompts.py / 09_llm_eval.py  LLM prompts, parser
 modal_runner/        vLLM batch runner for a rented GPU (Modal); no credentials in the repo
-  make_figures.py    figures in this README
+  make_figures.py    figures in this README          extra_figs.py      19 EDA and result figures
+  16_new_features.py join velocity, co-join ItemKNN, attribute-transition features (in progress)
 tests/test_leakage.py   timestamp test + "poison" test (scramble the future, nothing may change)
 data/questions/         frozen train / val / test question files (committed)
 data/wiki/              the 681 wiki pages (committed)      data/kg/  static KG edges

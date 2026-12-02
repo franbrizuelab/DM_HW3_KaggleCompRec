@@ -1,0 +1,15 @@
+attribute,value,competitions
+dtype,mixed,4
+dtype,video,10
+dtype,audio,19
+dtype,time series,43
+dtype,text,81
+dtype,image,159
+dtype,tabular,172
+dtype,unknown,193
+mfam,segmentation,39
+mfam,ranking,52
+mfam,multiclass,82
+mfam,other,144
+mfam,regression,166
+mfam,binary,198

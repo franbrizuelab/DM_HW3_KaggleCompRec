@@ -127,6 +127,7 @@ Sparsity is very high (98.96\%), and 19.5\% of all joins go to the most popular 
 
 \begin{table}[t]
 \centering\small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lr@{}}
 \toprule
 Users with $\ge 3$ joined item competitions & 79,053 \\
@@ -135,13 +136,14 @@ User--competition interactions (those users) & 561,936 \\
 Sparsity & 98.96\% \\
 Joins going to top 5\% of items & 19.5\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Dataset statistics (whole period, after cleaning).}
 \label{tab:stats}
 \end{table}
 
 \begin{table}[t]
 \centering\small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Split & Snapshots & Questions & Users & Distinct cand.\ \\
@@ -150,7 +152,7 @@ Train (2019-01--2024-12) & 72 & 78,951 & 24,349 & 244 \\
 Val (2025-01--2025-06)  & 6  & 5,804  & 3,919  & 21 \\
 Test (2025-07--2025-12) & 6  & 8,188  & 5,508  & 27 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Question files. Median candidates per question: 8 (train, val), 9 (test).}
 \label{tab:splits}
 \end{table}
@@ -282,6 +284,7 @@ Table~\ref{tab:test} shows the result on the 8{,}188 test questions (27 competit
 
 \begin{table}[t]
 \centering\small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Method & NDCG@3 & HitRate@1 & MRR \\
@@ -294,7 +297,7 @@ LambdaRank P2 (Wiki) & 0.565 & 0.410 & 0.599 \\
 LambdaRank P1 (KG) & 0.566 & 0.427 & 0.603 \\
 Oracle, no user information & 0.638 & 0.461 & 0.652 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Frozen test window, 8{,}188 questions, 27 competitions.}
 \label{tab:test}
 \end{table}
@@ -304,6 +307,7 @@ A single window cannot separate methods, so we also evaluate ten half-year windo
 
 \begin{table}[t]
 \centering\small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Comparison & $\Delta$NDCG@3 & 95\% CI & Wins \\
@@ -315,7 +319,7 @@ Raw $-$ MostPop & $+0.049$ & [$-0.006$, $+0.098$] & 7/10 \\
 KG $-$ MostPop & $+0.105$ & [$+0.063$, $+0.151$] & 10/10 \\
 Wiki $-$ MostPop & $+0.112$ & [$+0.068$, $+0.158$] & 10/10 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Rolling backtest, 10 windows, 168 competitions. CIs resample competitions.}
 \label{tab:pairs}
 \end{table}
@@ -328,6 +332,7 @@ Qwen3-8B (zero-shot, vLLM, temperature 0) was run on 600 frozen test questions $
 
 \begin{table}[t]
 \centering\small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcc@{}}
 \toprule
 Method (600 test questions) & NDCG@3 & HitRate@1 \\
@@ -338,9 +343,11 @@ LLM, KG paths & 0.373 & 0.220 \\
 LLM, Wiki text & 0.382 & 0.233 \\
 LLM, names only & 0.395 & 0.247 \\
 MostPop & 0.491 & 0.325 \\
-LambdaRank P0 / P2 / P1 & 0.578 / 0.608 / 0.609 & 0.395 / 0.458 / 0.440 \\
+LambdaRank P0 (raw) & 0.578 & 0.395 \\
+LambdaRank P2 (Wiki) & 0.608 & 0.458 \\
+LambdaRank P1 (KG) & 0.609 & 0.440 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{LLM reranker versus baselines and rankers on the same 600 frozen test questions.}
 \label{tab:llm}
 \end{table}
