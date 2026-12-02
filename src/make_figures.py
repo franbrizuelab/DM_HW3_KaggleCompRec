@@ -46,7 +46,7 @@ def svg(w, h, body, title, desc):
 def compute() -> dict:
     q = pl.read_parquet(questions_dir() / "val.parquet")
     runs = {"Random order": "random_val", "Content-KNN": "contentknn_val", "MostPop": "mostpop_val",
-            "LambdaRank P1 (KG)": "lambdarank_p1_t_val", "LambdaRank P0 (raw metadata)": "lambdarank_p0_t_val"}
+            "LambdaRank P1 (KG)": "lambdarank_p1_t_val", "LambdaRank P0 (raw metadata)": "lambdarank_p0_t_val", "LambdaRank P2 (Wiki)": "lambdarank_p2_t_val"}
     out: dict = {"n_questions": q["qid"].n_unique(), "metrics": {}}
     for name, stem in runs.items():
         d = q.join(pl.read_parquet(SC / f"{stem}.parquet"), on=["qid", "CompetitionId"])
@@ -69,12 +69,12 @@ def compute() -> dict:
 def fig_results(n: dict) -> str:
     m = n["metrics"]
     rows = sorted(((k, v["ndcg3"]) for k, v in m.items()), key=lambda t: t[1])
-    pending = ["LambdaRank + Wiki embeddings (P2)", "LLM reranker: names / Wiki / KG text"]
+    pending: list[str] = []
     W, x0, x1, top, rh = 780, 250, 640, 78, 34
     H = top + rh * (len(rows) + len(pending)) + 40
     sx = lambda v: x0 + v * (x1 - x0)  # noqa: E731
     b = [text(24, 30, f"Validation NDCG@3, {n['n_questions']:,} questions", 16, INK, weight="600"),
-         text(24, 50, "Provisional: validation only, the test set has not been run. Higher is better.", 12, INK2)]
+         text(24, 50, "Single validation window (21 competitions): provisional, the test set has not been run. Higher is better.", 12, INK2)]
     for t in (0, 0.25, 0.5, 0.75, 1.0):
         b.append(f'<line x1="{sx(t)}" y1="{top - 6}" x2="{sx(t)}" y2="{top + rh * (len(rows) + len(pending)) - 6}" stroke="{GRID}" stroke-width="1"/>')
         b.append(text(sx(t), top + rh * (len(rows) + len(pending)) + 14, f"{t:.2f}", 11, INK2, "middle"))
@@ -88,7 +88,7 @@ def fig_results(n: dict) -> str:
     b += [f'<line x1="{sx(o)}" y1="{top - 14}" x2="{sx(o)}" y2="{top + rh * len(rows) - 6}" stroke="{INK2}" stroke-width="1.5"/>',
           text(sx(o) + 6, top - 18, f"Oracle with no user information: {o:.3f}", 11, INK2)]
     return svg(W, H, "".join(b), "Validation NDCG@3 by method",
-               "Bar chart. " + "; ".join(f"{k} {v:.3f}" for k, v in rows) + f". A non-personalised oracle reaches {o:.3f}. Wiki and LLM variants not run yet.")
+               "Bar chart. " + "; ".join(f"{k} {v:.3f}" for k, v in rows) + f". A non-personalised oracle reaches {o:.3f}. The LLM reranker is evaluated separately on a 300-question sample.")
 
 
 def fig_concentration(n: dict) -> str:
@@ -117,10 +117,42 @@ def fig_concentration(n: dict) -> str:
                "Stacked bars per snapshot. " + "; ".join(f"{r['snapshot'][:7]}: top {r['top1']:.0%}, second {r['top2']:.0%}" for r in rows))
 
 
+def fig_backtest() -> str:
+    """Pooled NDCG@3 over the 9-fold rolling backtest (153 competitions). Reads results/backtest/summary_s3.csv and pairs_s3.csv."""
+    sm = pl.read_csv(REPO / "results" / "backtest" / "summary_s3.csv")
+    names = {"random": "Random order", "mostpop": "MostPop", "lambdarank_p0": "LambdaRank P0 (raw metadata)", "lambdarank_p1": "LambdaRank P1 (KG)", "lambdarank_p2": "LambdaRank P2 (Wiki)", "oracle_pop": "Oracle with no user information"}
+    rows = sorted(((names[r["method"]], r["NDCG@3"], r["method"]) for r in sm.to_dicts()), key=lambda t: t[1])
+    W, x0, x1, top, rh = 780, 250, 640, 88, 34
+    H = top + rh * len(rows) + 62
+    sx = lambda v: x0 + v * (x1 - x0)  # noqa: E731
+    b = [text(24, 30, "Rolling backtest: NDCG@3, 9 half-year windows, 153 competitions", 16, INK, weight="600"),
+         text(24, 50, "Pooled over 59,425 questions, mean of 3 seeds. The spec's Jul-Dec 2025 test window is not included.", 12, INK2)]
+    lx = 24
+    for lab, col in (("Reference (random, oracle)", NEUTRAL), ("Baselines (MostPop, raw metadata)", "#8fb8ee"), ("Structured input (KG, Wiki)", BLUE)):
+        b += [f'<rect x="{lx}" y="{top - 30}" width="10" height="10" rx="2" fill="{col}"/>', text(lx + 15, top - 21, lab, 11, INK2)]
+        lx += 36 + 6.4 * len(lab)
+    for t in (0, 0.25, 0.5, 0.75, 1.0):
+        b.append(f'<line x1="{sx(t)}" y1="{top - 6}" x2="{sx(t)}" y2="{top + rh * len(rows) - 6}" stroke="{GRID}" stroke-width="1"/>')
+        b.append(text(sx(t), top + rh * len(rows) + 14, f"{t:.2f}", 11, INK2, "middle"))
+    for i, (name, v, key) in enumerate(rows):
+        y = top + i * rh
+        col = BLUE if key in ("lambdarank_p1", "lambdarank_p2") else NEUTRAL if key in ("random", "oracle_pop") else "#8fb8ee"
+        b += [text(x0 - 12, y + 15, name, 13, INK, "end"), bar(x0, y, sx(v) - x0, 22, col), text(W - 24, y + 16, f"{v:.3f}", 13, INK, "end", "600")]
+    pr = {(r["a"], r["b"]): r for r in pl.read_csv(REPO / "results" / "backtest" / "pairs_s3.csv").to_dicts()}
+    f = lambda a, c: f"{pr[(a, c)]['diff']:+.3f} [{pr[(a, c)]['CI_comp_lo']:+.3f}, {pr[(a, c)]['CI_comp_hi']:+.3f}]"  # noqa: E731
+    yb = top + rh * len(rows) + 34
+    b += [text(24, yb, f"vs raw metadata (P0), 95% CI over competitions:  KG {f('p1', 'p0')}   Wiki {f('p2', 'p0')}", 12, INK2),
+          text(24, yb + 16, f"KG vs Wiki: {f('p2', 'p1')}, not distinguishable.", 12, INK2)]
+    return svg(W, H + 14, "".join(b), "Rolling backtest NDCG@3 by method",
+               "Bar chart. " + "; ".join(f"{n} {v:.3f}" for n, v, _ in rows) + ".")
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True)
     n = compute()
     (REPO / "results" / "readme_numbers.json").write_text(json.dumps(n, indent=2))
     (FIG / "results_val.svg").write_text(fig_results(n))
     (FIG / "join_concentration.svg").write_text(fig_concentration(n))
+    if (REPO / "results" / "backtest" / "pairs_s3.csv").exists():
+        (FIG / "backtest_pooled.svg").write_text(fig_backtest())
     print("wrote", [p.name for p in FIG.glob("*.svg")], "| oracle", round(n["oracle_ndcg3"], 4))

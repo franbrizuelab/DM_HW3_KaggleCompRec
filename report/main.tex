@@ -290,10 +290,34 @@ LLM + KG paths & \todo{} & \todo{} & \todo{} \\
 \label{tab:main}
 \end{table}
 
-\paragraph{Current reading (validation, provisional).}
-MostPop is a strong baseline (0.657 vs.\ 0.283 for random), as anticipated. The tuned P0 ranker is above it, but the first KG feature set is \emph{not} better than raw metadata (0.719 vs.\ 0.752 at the best grid point; the untuned KG run was 0.672).
-We observed that high-cardinality competition-level columns (notably the metric identity) let the model memorise per-competition popularity in training, which does not transfer to new competitions; dropping the metric-identity column raised both rankers.
-\todo{Update after the KG diagnosis (feature-group ablations, within-question relative features) and the final three-seed runs.}
+\paragraph{Rolling backtest (provisional).}
+Because validation has only 21 competitions, we also evaluate on nine half-year windows from 2021 to mid-2025 (153 competitions, 59{,}425 questions), training only on the past and purging training questions whose labels were not yet known; the spec's Jul--Dec 2025 test window is not used here. One configuration is shared by all feature sets. Table~\ref{tab:backtest} shows pooled NDCG@3: raw metadata 0.562, KG 0.620, Wiki 0.629, MostPop 0.521, random 0.338, and a no-user-information oracle 0.674. The KG and the Wiki each beat raw metadata in all nine windows (95\% CIs over competitions: +0.058 [+0.023, +0.092] and +0.066 [+0.033, +0.102]); Wiki versus KG is not distinguishable (+0.008 [$-$0.015, +0.032]).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & NDCG@3 & HitRate@1 & MRR \\
+\midrule
+Random & \prov{0.338} & \prov{0.188} & \prov{0.413} \\
+MostPop & \prov{0.521} & \prov{0.346} & \prov{0.554} \\
+P0 raw metadata & \prov{0.562} & \prov{0.380} & \prov{0.589} \\
+P1 KG & \prov{0.620} & \prov{0.438} & \prov{0.636} \\
+P2 Wiki & \prov{0.629} & \prov{0.457} & \prov{0.648} \\
+Oracle (no user info) & \prov{0.674} & \prov{0.496} & \prov{0.681} \\
+\bottomrule
+\end{tabular}
+\caption{Rolling backtest, 9 windows, 153 competitions, 59,425 questions, mean of 3 seeds. Provisional: the frozen test window has not been run.}
+\label{tab:backtest}
+\end{table}
+
+\paragraph{Single validation window.}
+On the 21-competition validation window the KG looked \emph{worse} than raw metadata (0.722 vs.\ 0.750, Wiki 0.759); the backtest shows this was window-specific. This is why we report competition-clustered intervals: resampling users on validation gives P0 $-$ MostPop = +0.094 [+0.086, +0.101], while resampling competitions gives [$-$0.037, +0.221].
+We also observed that high-cardinality competition-level columns (notably the metric name) let the ranker memorise per-competition popularity; dropping it raised every ranker. Purging training questions whose labels were unknown at the split date affects only 564 of 78{,}951 questions and moves validation NDCG@3 by at most 0.006.
+
+\paragraph{LLM reranker (provisional, 300 validation questions).}
+Without a popularity cue, Qwen3-8B scores 0.300 (names), 0.333 (Wiki) and 0.352 (KG), close to random (0.314). Adding ``teams joined so far'' to every prompt raises them to 0.496, 0.454 and 0.442, still far below MostPop (0.662) and the trained ranker (0.758) on the same questions; richer text does not help. Generation took about 0.12--0.14\,s per prompt on one L40S with vLLM.
+\todo{Frozen prompt, 600 test questions, mean tokens and seconds per question, cost table.}
 
 \subsection{Slices}
 \label{sec:slices}

@@ -39,7 +39,7 @@ TEMPLATE = """You recommend Kaggle competitions. Use only the information below.
 [Task] Rank ALL candidates by how likely this user is to join AND finish in the top half of the private leaderboard.
 Give one short reason (max 15 words) for each, using only the information above.
 
-[Format] Reply with only a JSON list, best first: [{{"id": 1, "reason": "..."}}, ...] containing every candidate id exactly once."""
+[Format] Reply with only a JSON list, best first: [{{"id": 1, "reason": "..."}}, ...]. "id" is the candidate's # number (an integer from 1 to {n}); include every # number exactly once."""
 
 
 def wiki_text(cid: int) -> str:
@@ -60,7 +60,7 @@ def history_lines(a: AsOf, uid: int) -> str:
     return "\n".join(out) or "  (none)"
 
 
-def build(split: str, n: int, seed: int) -> list[dict]:
+def build(split: str, n: int, seed: int, pop: bool = False) -> list[dict]:
     q = pl.read_parquet(questions_dir() / f"{split}.parquet")
     qs = q.select("qid", "UserId", "snapshot").unique().sort("qid")
     rng = random.Random(seed)
@@ -77,6 +77,8 @@ def build(split: str, n: int, seed: int) -> list[dict]:
     for s in snaps:
         a = AsOf(s)
         titles = {r["Id"]: r["Title"] for r in a.items().select("Id", "Title").to_dicts()}
+        popd = dict(zip(*[a.popularity()[c].to_list() for c in ("CompetitionId", "TeamsBefore")]))
+        left = {r["Id"]: (r["DeadlineDate"] - a.s_dt).days for r in a.items().select("Id", "DeadlineDate").to_dicts()}
         for r in [t for t in take if t["snapshot"] == s]:
             cands = q.filter(pl.col("qid") == r["qid"])["CompetitionId"].to_list()
             random.Random(f"{seed}-{r['qid']}").shuffle(cands)
@@ -92,19 +94,21 @@ def build(split: str, n: int, seed: int) -> list[dict]:
                     else:
                         paths = "; ".join(kg.kg_paths(a, r["UserId"], c, k=3))
                         d = f"{kg.kg_candidate_line(a, c)}. {title}. Paths: {paths}"[: CAP + 90]
+                    if pop:  # same cue for every variant: teams that joined before s, days to deadline (both in P0 as well)
+                        d += f" [{popd.get(c, 0)} teams joined so far; {left.get(c, 0)} days left]"
                     lines.append(f"  #{i} {d}")
-                prompt = TEMPLATE.format(history=hist, cands="\n".join(lines))
+                prompt = TEMPLATE.format(history=hist, cands="\n".join(lines), n=len(cands))
                 out.append({"id": f"{r['qid']}|{v}", "qid": r["qid"], "variant": v, "cand": cands, "prompt": prompt})
     return out
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("split"); ap.add_argument("n", type=int); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("split"); ap.add_argument("n", type=int); ap.add_argument("--seed", type=int, default=0); ap.add_argument("--pop", action="store_true", help="add the popularity cue to every candidate"); ap.add_argument("--name", default="")
     a = ap.parse_args()
-    rows = build(a.split, a.n, a.seed)
+    rows = build(a.split, a.n, a.seed, a.pop)
     (data_dir() / "llm").mkdir(parents=True, exist_ok=True)
-    path = data_dir() / "llm" / f"{a.split}_{a.n}.jsonl"
+    path = data_dir() / "llm" / f"{a.split}_{a.n}{a.name}.jsonl"
     path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     # token statistics with the real Qwen3 tokenizer
     try:

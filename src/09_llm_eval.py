@@ -21,24 +21,35 @@ from asof import REPO  # noqa: E402
 SC = REPO / "results" / "scores"
 
 
-def parse_ranking(text: str, n: int):
-    """-> (list of 1-based ids in ranked order without duplicates/out-of-range, parse_ok)."""
+def _to_pos(tok, cand: list[int]):
+    """Map an id token to a 1-based prompt position: an int 1..n, or a competition id such as 86411 / "C86411"."""
+    m = re.fullmatch(r"\s*C?(\d+)\s*", str(tok))
+    if not m:
+        return None
+    v = int(m.group(1))
+    if v in cand:
+        return cand.index(v) + 1
+    return v if 1 <= v <= len(cand) else None
+
+
+def parse_ranking(text: str, cand: list[int]):
+    """-> (1-based prompt positions in ranked order, no duplicates / unknown ids, parse_ok)."""
     t = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
     m = re.search(r"\[.*\]", t, flags=re.S)
-    ids: list[int] = []
+    raw: list = []
     if m:
         try:
-            arr = json.loads(m.group(0))
-            ids = [int(x["id"]) for x in arr if isinstance(x, dict) and "id" in x]
+            raw = [x["id"] for x in json.loads(m.group(0)) if isinstance(x, dict) and "id" in x]
         except Exception:
-            ids = []
-    if not ids:  # truncated / malformed JSON: recover ids in order of appearance
-        ids = [int(x) for x in re.findall(r'"id"\s*:\s*(\d+)', t)]
-        if not ids:
+            raw = []
+    if not raw:  # truncated / malformed JSON: recover ids in order of appearance
+        raw = re.findall(r'"id"\s*:\s*"?(C?\d+)', t)
+        if not raw:
             return [], False
     seen, out = set(), []
-    for i in ids:
-        if 1 <= i <= n and i not in seen:
+    for tok in raw:
+        i = _to_pos(tok, cand)
+        if i is not None and i not in seen:
             seen.add(i); out.append(i)
     return out, True
 
@@ -54,7 +65,7 @@ if __name__ == "__main__":
     rows, stats = {}, {}
     for pid, o in outs.items():
         p = prompts[pid]; v = p["variant"]; cand = p["cand"]
-        ranked, ok = parse_ranking(o["text"], len(cand))
+        ranked, ok = parse_ranking(o["text"], cand)
         order = [cand[i - 1] for i in ranked]
         rest = sorted([c for c in cand if c not in order], key=lambda c: -popd.get((p["qid"], c), 0))
         order += rest

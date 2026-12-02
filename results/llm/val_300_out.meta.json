@@ -1,0 +1,11 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "gpu": "L40S",
+  "prompts": 900,
+  "gen_seconds": 107.27207732200623,
+  "load_seconds": 80.5071427822113,
+  "client_wall_seconds": 211.2168915271759,
+  "prompt_tokens": 634219,
+  "out_tokens": 174770,
+  "sec_per_prompt": 0.11919119702445136
+}

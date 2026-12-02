@@ -1,0 +1,38 @@
+{
+  "names": {
+    "n": 300,
+    "parse_fail": 38,
+    "missing_any": 41,
+    "missing_total": 265,
+    "prompt_tokens": 127441,
+    "out_tokens": 59743,
+    "parse_fail_rate": 0.12666666666666668,
+    "missing_rate": 0.13666666666666666,
+    "mean_prompt_tokens": 424.80333333333334,
+    "mean_out_tokens": 199.14333333333335
+  },
+  "wiki": {
+    "n": 300,
+    "parse_fail": 8,
+    "missing_any": 10,
+    "missing_total": 55,
+    "prompt_tokens": 263532,
+    "out_tokens": 56667,
+    "parse_fail_rate": 0.02666666666666667,
+    "missing_rate": 0.03333333333333333,
+    "mean_prompt_tokens": 878.44,
+    "mean_out_tokens": 188.89
+  },
+  "kg": {
+    "n": 300,
+    "parse_fail": 0,
+    "missing_any": 22,
+    "missing_total": 54,
+    "prompt_tokens": 243246,
+    "out_tokens": 58360,
+    "parse_fail_rate": 0.0,
+    "missing_rate": 0.07333333333333333,
+    "mean_prompt_tokens": 810.82,
+    "mean_out_tokens": 194.53333333333333
+  }
+}

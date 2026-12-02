@@ -1,5 +1,7 @@
 # HW3 plan: remaining work, rates, timeline
 
+> **Newer status is in the section "Update (evening of Dec 2)" at the bottom; the tables below are the morning plan, kept as history.**
+
 Written 2026-12-02 18:00 local. Deadline Dec 14 23:59; spec says freeze settings and run test once by **Dec 9**.
 Numbers below are estimates unless marked "measured". Update this file as jobs finish.
 
@@ -82,3 +84,29 @@ tokens, 4 parallel, CPU contention). Reranking prompts are ~1,500 in / ~200 out,
 (the spec's own estimate was 2.5-5 h). Still fits overnight. Prompt tuning on 300 prompts costs 35-60 min locally. A rented GPU would cut
 only that and a full-test run; see the rental analysis in the session notes. Avatar stack: started only by `web/run_web.sh` / `./start.sh`
 (supervisor.py respawns its children); no boot service, cron or autostart entry exists.
+
+## Update (evening of Dec 2)
+
+Done since the tables above were written: evaluator upgrades (11), Wiki embeddings and P2 (12), rolling backtest (13), boundary-label
+leak check, LLM prompts + rented-GPU runner + parser, validation runs of all three LLM variants (17, validation part), README figures.
+
+### What the new evidence changed
+| Evidence | Consequence for the plan |
+|---|---|
+| 9-window backtest, 153 competitions: P1 and P2 beat P0 in 9/9 windows, CIs over competitions exclude 0; P2 vs P1 not distinguishable | The paper's main claim is now "structure helps the trained ranker, wiki ~ KG", argued on the backtest; the spec's single test window is a second, lower-powered confirmation |
+| Zero-shot Qwen3-8B reranker: 0.44-0.50 NDCG@3 with a popularity cue, ~0.30-0.35 without; wiki/KG text does not help | LLM track is reported as a negative / cost result; no more prompt iterations needed beyond freezing the popularity-cue prompt |
+| Boundary-label leak: 564/78,951 training questions, validation moves <= 0.006 | Keep `--purge-before` on for the final run |
+| Rented GPU (Modal L40S, vLLM): ~0.12-0.14 s per prompt | Test LLM run (1,800 prompts) is ~5 min of generation plus ~2.5 min model load, not an overnight job |
+
+### Remaining, in order
+| # | Job | Est. |
+|---|---|---|
+| a | KG ablations (feature groups: path counts, per-datatype skill, teammates, user activity), 45-minute cap | 45 min |
+| b | Real-data leakage run of `tests/test_leakage.py` + leak demo (rebuild validation with cutoff s+30d) | 25 min |
+| c | Skill test: predict finish percentile of joined pairs for P0 / P1 / P2 vs user-mean baseline | 30 min |
+| d | Freeze: write frozen config + tag; build the 600-question test prompt file (popularity-cue prompt) | 20 min |
+| e | Single test run: baselines, LambdaRank P0/P1/P2 x 3 seeds (purged), LLM 600 x 3, bootstrap, per-window and slice tables | 1 h compute, 1 h of my time |
+| f | Slices (4), cost table (Wiki build, KG build, LLM sec/tokens, GPU), SHAP / gain importance, cases, 50-page Wiki faithfulness check | 3-4 h |
+| g | Paper: fill TODOs, verify bibliography, slides | 1.5-2 days |
+
+Target: all paper data complete **Dec 3 afternoon**, earlier than the morning plan because the LLM test run no longer needs an overnight slot.
