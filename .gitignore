@@ -1,0 +1,24 @@
+# environment and bulky/regenerable data
+.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/parquet/
+data/features/
+# committed on purpose (spec: question files + small samples): data/questions/, data/kg/, data/wiki/
+# logs and regenerable scores
+results/*.log
+results/scores/
+results/backtest/*/
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+# secrets: never commit credentials
+kaggle.json
+*.env
